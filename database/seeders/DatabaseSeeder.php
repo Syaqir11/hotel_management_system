@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
             AmenitySeeder::class,
             PaymentSeeder::class,
             AmenityRoomTypeSeeder::class,
+            RoleSeeder::class,
         ]);
     }
 }
