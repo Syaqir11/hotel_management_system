@@ -21,24 +21,25 @@ class AuthController extends Controller
     {
         return view('auth.login');
     }
-    public function login(Request $request){
+    public function login(Request $request)
+    {
         $validated = $request->validate([
-            'email'=>'required|email',
-            'password'=>'required'
+            'email' => 'required|email',
+            'password' => 'required',
         ]);
-        if(Auth::attempt($validated)){
+        if (Auth::attempt($validated)) {
             $request->session()->regenerate();
             $user = Auth::user();
-            if($user->roles_id ==1){
+            if ($user->roles_id == 1) {
                 return redirect()->route('admin.dashboard');
             }
             return redirect()->intended('/');
         }
         throw ValidationException::withMessages([
-            'credentials'=>'Sorry, incorrect credential'
+            'credentials' => 'Sorry, incorrect credential',
         ]);
     }
-    
+
     public function logout(Request $request)
     {
         Auth::logout();
@@ -53,10 +54,10 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $validated = $request->validate([
-            'name'=>'required|string|max:255',
-            'email'=>'required|email|max:255',
-            'password'=>'required|string|max:255',
-            'phone_number'=>'required|string|max:255',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'password' => 'required|string|max:255',
+            'phone_number' => 'required|string|max:255',
         ]);
         $user = User::create($validated);
         Auth::login($user);

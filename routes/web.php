@@ -26,28 +26,32 @@ Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 Route::prefix('booking')->name('booking.')->middleware('auth')->group(function () {
-    Route::get('/',[BookingController::class, 'index'])->name('index');
-    Route::get('/create',[BookingController::class, 'create'])->name('create');
-    Route::get('/history',[BookingController::class,'history'])->name('history');
-    Route::post('/store',[BookingController::class,'store'])->name('store');
+    Route::get('/', [BookingController::class, 'index'])->name('index');
+    Route::get('/create', [BookingController::class, 'create'])->name('create');
+    Route::get('/history', [BookingController::class,'history'])->name('history');
+    Route::post('/store', [BookingController::class,'store'])->name('store');
 });
 
 Route::prefix('payment')->name('payment.')->middleware('auth')->group(function () {
-    Route::get('/',[PaymentController::class, 'index'])->name('index');
-    Route::get('/create',[PaymentController::class, 'create'])->name('create');
-    Route::post('/store',[PaymentController::class, 'store'])->name('store');
+    Route::get('/', [PaymentController::class, 'index'])->name('index');
+    Route::get('/create', [PaymentController::class, 'create'])->name('create');
+    Route::post('/store', [PaymentController::class, 'store'])->name('store');
 });
 
 Route::middleware(['auth',AdminMiddleware::class])
     ->prefix('/admin')
     ->name('admin.')
-    ->group (function(){
-    Route::get('/',fn() => view('admin.dashboard'))->name('dashboard');
-    Route::get('/profile',fn() => view('admin.profile'))->name('profile');
-    Route::get('/form-basic',fn()=> view('admin.form-basic'))->name('form');
-    Route::get('/table-basic',fn()=>view('admin.table-basic'))->name('table-basic');
-    Route::get('/icons',fn()=> view('admin.icons'))->name('icons');
-    Route::get('/blank',fn()=> view('admin.blank'))->name('blank');
-});
+    ->group(function () {
+        Route::get('/', fn() => view('admin.dashboard'))->name('dashboard');
+        Route::get('/profile', fn() => view('admin.profile'))->name('profile');
+        Route::get('/form-basic', fn() => view('admin.form-basic'))->name('form');
+        Route::get('/table-basic', fn() => view('admin.table-basic'))->name('table-basic');
+        Route::get('/icons', fn() => view('admin.icons'))->name('icons');
+        Route::get('/blank', fn() => view('admin.blank'))->name('blank');
+    });
 
-Route::get('/error',fn()=>view('error.404'))->name('error.404');
+Route::get('/error', fn() => view('error.404'))->name('error.404');
+
+
+
+require __DIR__ . '/Api/Role/web.php';
