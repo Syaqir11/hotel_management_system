@@ -15,12 +15,12 @@ class AmenitySeeder extends Seeder
     public function run(): void
     {
         Amenity::insert([
-            ['name'=>'Wi-fi','icon'=>'mdi-wifi'],
-            ['name'=>'Pool','icon'=>'mdi-pool'],
-            ['name'=>'Air Conditioner','icon'=>'mdi-air-conditioner'],
-            ['name'=>'Parking','icon'=>'mdi-parking'],
-            ['name'=>'Service','icon'=>'mdi-room-service'],
-            ['name'=>'TV','icon'=>'mdi-tv'],
+            ['name' => 'Wi-fi','icon' => 'mdi-wifi'],
+            ['name' => 'Pool','icon' => 'mdi-pool'],
+            ['name' => 'Air Conditioner','icon' => 'mdi-air-conditioner'],
+            ['name' => 'Parking','icon' => 'mdi-parking'],
+            ['name' => 'Service','icon' => 'mdi-room-service'],
+            ['name' => 'TV','icon' => 'mdi-tv'],
         ]);
     }
 }
