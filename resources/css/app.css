@@ -12,3 +12,122 @@
 .icon {
     @apply inline-block text-2xl text-gray-700;
 }
+.featured-room-card {
+    display: flex;
+    gap: 20px;
+    border: 2px solid #f5c518;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 40px;
+    position: relative;
+    background: #fff;
+}
+
+.value-room-card {
+    display: flex;
+    gap: 20px;
+    border: 2px solid #4caf50;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 40px;
+    position: relative;
+    background: #fff;
+}
+
+.premium-room-card {
+    display: flex;
+    gap: 20px;
+    border: 2px solid #9c27b0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 40px;
+    position: relative;
+    background: #fff;
+}
+
+.featured-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: #f5c518;
+    color: #000;
+    padding: 6px 12px;
+    font-weight: bold;
+    border-radius: 6px;
+}
+
+.value-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: #4caf50;
+    color: #000;
+    padding: 6px 12px;
+    font-weight: bold;
+    border-radius: 6px;
+}
+
+.premium-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: #9c27b0;
+    color: #fff;
+    padding: 6px 12px;
+    font-weight: bold;
+    border-radius: 6px;
+}
+
+.room-image {
+    width: 300px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.room-body h2 {
+    margin: 0 0 10px;
+}
+
+.reason {
+    color: #666;
+    font-style: italic;
+}
+
+.price {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.btn-book {
+    display: inline-block;
+    background: #111;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.btn-book:hover {
+    background: #333;
+}
+
+.room-cards-container {
+    display: flex;             /* Flex layout */
+    flex-wrap: wrap;           /* Wrap on small screens */
+    justify-content: center;   /* Center the row horizontally */
+    gap: 30px;                 /* Space between cards */
+    padding: 20px;             /* Space from screen edges */
+    max-width: 1200px;         /* Optional: keep cards in readable width */
+    margin: 0 auto;            /* Center the container */
+}
+
+.room-cards-container .featured-room-card,
+.room-cards-container .value-room-card,
+.room-cards-container .premium-room-card {
+    flex: 1 1 300px;           /* Grow, shrink, base width 300px */
+    max-width: 350px;          /* Limit card width */
+    display: flex;
+    flex-direction: column;    /* Stack image + body vertically */
+}
