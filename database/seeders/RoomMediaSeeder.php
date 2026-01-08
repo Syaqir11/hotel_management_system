@@ -11,15 +11,15 @@ class RoomMediaSeeder extends Seeder
 {
     public function run(): void
     {
-        $roomTypes = Room_type::all();
+        $rooms = Room::all();
 
-        foreach ($roomTypes as $roomType) {
+        foreach ($rooms as $room) {
 
-            if (!$roomType) {
+            if (!$room) {
                 continue;
             }
 
-            $type = strtolower($roomType->name);
+            $type = strtolower($room->room_type->name);
             $path = public_path("room_type_images/{$type}");
 
             if (!File::exists($path)) {
@@ -34,7 +34,7 @@ class RoomMediaSeeder extends Seeder
                 continue;
             }
 
-            $roomType->addMedia(
+            $room->addMedia(
                 $images[array_rand($images)]->getPathname()
             )->toMediaCollection('image');
         }

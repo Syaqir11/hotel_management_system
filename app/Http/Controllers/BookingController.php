@@ -87,6 +87,11 @@ class BookingController extends Controller
                     'check_out_date',
                 ]));
             });
+
+            // Redirect to payment page with booking ID
+            return redirect()->route('payment.index', ['booking' => $booking->id])
+                ->with('success', 'Booking created successfully. Please proceed to payment.');
+
             return ApiResponse::success(
                 'Booking created succesfully',
                 $booking

@@ -14,6 +14,8 @@ return new class extends Migration
         Schema::create('rooms', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('room_types_id');
+            $table->decimal('price_per_night');
+            $table->integer('max_occupancy');
             $table->string('status');
             $table->boolean('is_featured')->default(false);
             $table->foreign('room_types_id')->references('id')->on('room_types')->onDelete('cascade');
