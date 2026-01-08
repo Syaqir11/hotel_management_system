@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Room;
 use App\Models\Room_type;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -17,10 +18,14 @@ class RoomFactory extends Factory
      */
     public function definition(): array
     {
+        // Get a random room type
+        $roomType = Room_type::inRandomOrder()->first();
+
         return [
-            'room_types_id'=>Room_type::inRandomOrder()->first()->id,
-            'status'=>fake()->randomElement(['available','occupied']),
-            'is_featured'=>fake()->boolean(),
+            'room_types_id' => $roomType->id,
+            'status'       => fake()->randomElement(['available','occupied']),
+            'is_featured'  => fake()->boolean(),
+
         ];
     }
 }

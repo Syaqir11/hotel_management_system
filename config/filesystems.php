@@ -38,6 +38,13 @@ return [
             'report' => false,
         ],
 
+        'media' => [
+            'driver' => 'local',
+            'root' => public_path('media'), // folder where media will be saved
+            'url' => env('APP_URL') . '/media',
+            'visibility' => 'public',
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
@@ -46,6 +53,7 @@ return [
             'throw' => false,
             'report' => false,
         ],
+
 
         's3' => [
             'driver' => 's3',

@@ -6,7 +6,7 @@ use App\Models\Room_type;
 use App\Models\Amenity;
 use Illuminate\Database\Seeder;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-
+use Illuminate\Support\Facades\File;
 class RoomTypeSeeder extends Seeder
 {
     /**
