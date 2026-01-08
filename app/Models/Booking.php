@@ -4,21 +4,29 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Enums\BookingStatus;
 
 class Booking extends Model
 {
     /** @use HasFactory<\Database\Factories\BookingFactory> */
     use HasFactory;
 
-protected $fillable = ['user_id','room_id','check_in_date','check_out_date','status'];
+    protected $fillable = ['user_id','room_id','check_in_date','check_out_date'];
 
-    public function room(){
+    protected $casts = [
+        'status' => BookingStatus::class,
+    ];
+
+    public function room()
+    {
         return $this -> belongsTo(Room::class);
     }
-    public function user(){
+    public function user()
+    {
         return $this -> belongsTo(User::class);
     }
-    public function payment(){
+    public function payment()
+    {
         return $this -> hasMany(Payment::class);
     }
 }
