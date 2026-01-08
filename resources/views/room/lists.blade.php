@@ -10,9 +10,9 @@
     @foreach ($rooms as $room)
         <div class="mt-10 border-10 bg-red-200">
             <h3>Room Num: {{ $room->id ?? 'No type assigned' }}</h3>
-            <p>Price per night: RM{{ $room->room_type->price_per_night??'-' }}</p>
+            <p>Price per night: RM{{ $room->price_per_night??'-' }}</p>
             <p>Room Type : {{ $room->room_type->name }}</p>
-            <p>Max Occupancy : {{ $room->room_type->max_occupancy }} people</p>
+            <p>Max Occupancy : {{ $room->max_occupancy }} people</p>
             
             <form action="{{ route('booking.create') }}" method="GET">
                 @csrf

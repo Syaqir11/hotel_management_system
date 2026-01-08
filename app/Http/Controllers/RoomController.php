@@ -22,27 +22,19 @@ class RoomController extends Controller
         }
 
         // Filter out rooms that are occupied during the requested date range
-        if ($request->filled('check_in_date') && $request->filled('check_out_date')) {
+        if ($request->filled('check_in_date','check_out_date','occupancy')) {
             $checkIn = $request->check_in_date;
             $checkOut = $request->check_out_date;
-
+            $occupancy = $request->occupancy;
             // Only exclude rooms with active bookings (not cancelled)
-            $query->whereDoesntHave('bookings', function ($q) use ($checkIn, $checkOut) {
+            $query->where('max_occupancy', '>=', $occupancy)->whereDoesntHave('bookings', function ($q) use ($checkIn, $checkOut) {
                 $q->where('check_out_date', '>', $checkIn)
                   ->where('check_in_date', '<', $checkOut)
                   ->whereIn('status', ['pending', 'confirmed']); // Only consider active bookings
             });
         }
 
-        // Filter out rooms where max_occupancy is less than requested occupancy
-        if ($request->filled('occupancy')) {
-            $occupancy = $request->occupancy;
-            $query->whereHas('room_type', function ($q) use ($occupancy) {
-                $q->where('max_occupancy', '>=', $occupancy);
-            });
-        }
-
-        $rooms = $query->with('room_type')->get();
+        $rooms = $query->get();
         return view('room.lists', compact('rooms'));
     }
 

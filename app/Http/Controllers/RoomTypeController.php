@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Room;
 use App\Models\Room_type;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,26 +14,38 @@ class RoomTypeController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Room_type::query()->with(['amenities', 'room']);
+        // Get all room types that can accommodate the requested occupancy
+        $roomTypes = Room_type::with(['amenities'])
+            ->when($request->filled('occupancy'), function ($query) use ($request) {
+                // Check if ANY room of this type meets the occupancy requirement
+                $query->whereHas('room', function ($q) use ($request) {
+                    $q->where('max_occupancy', '>=', $request->occupancy);
+                });
+            })
+            ->limit(4)
+            ->get();
 
-        // Filter by occupancy (only room types that can handle requested occupancy)
-        if ($request->filled('occupancy','check_in_date','check_out_date')) {
-            $occupancy = $request->occupancy;
-            
-            $query->where('max_occupancy', '>=', $occupancy);
+        // Get one sample room from each room type for displaying price, etc.
+        $rooms = collect();
+        foreach ($roomTypes as $roomType) {
+            // Get the cheapest available room of this type (or first available)
+            $sampleRoom = $roomType->room()
+                ->when($request->filled('occupancy'), function ($query) use ($request) {
+                    $query->where('max_occupancy', '>=', $request->occupancy);
+                })
+                ->orderBy('price_per_night')
+                ->first();
+                
+            if ($sampleRoom) {
+                $rooms->push($sampleRoom);
+            }
         }
 
-        $room_types = $query->get();
-        /*foreach ($room_types as $room_type)
-        {
-            dd($room_type->amenity);
-        }*/
-        
-        // Pass the original filters so we can keep them in the next step
         return view('room.room_type', [
-            'room_types' => $room_types,
+            'rooms' => $rooms,
             'filters' => $request->only(['check_in_date', 'check_out_date', 'occupancy']),
         ]);
+    
     }
 
     /**

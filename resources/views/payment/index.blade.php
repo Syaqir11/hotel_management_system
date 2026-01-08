@@ -13,7 +13,7 @@
     @if(!$booking)
         <p>No booking found for this user.</p>
     @else
-        <div class="flex justify-between">
+        <div class="">
             <div class="">
                 <p>Room Type: {{ $booking->room->room_type->name }}</p>
                 <p>Room Number: {{ $booking->room->id }}</p>
@@ -21,7 +21,7 @@
                 <p>Check Out Date: {{ $booking->check_out_date }}</p>
                 <p>Occupancy: {{ $booking->room->room_type->max_occupancy }}</p>
             </div>
-            <div class="flex justify-end">
+            <div class="">
                 <form action="{{ route('payment.store') }}" method="POST">
                     @csrf
                     @php

@@ -9,27 +9,46 @@
 <body>
     <x-navbar />
     <!-- display the available room types -->
-    @foreach ($room_types as $room_type)
+    @foreach ($rooms as $room)
         <div class="mt-10 border-10 bg-red-200">
-            <h3>{{ $room_type->name }} Room</h3>
-            <p>Price per night: RM{{ $room_type->price_per_night }}</p>
-            <p>Max Occupancy: {{ $room_type->max_occupancy }}</p>
+            <h3>{{ $room->room_type->name }} Room</h3>
+            <p>Price per night: RM{{ $room->price_per_night }}</p>
+            <p>Max Occupancy: {{ $room->max_occupancy }}</p>
 
             <!-- display the description for the room type -->
-            <div class="mt-2"> <p>Description: {{ $room_type->description }}</p> </div>
+            <div class="mt-2"> <p>Description: {{ $room->room_type->description }}</p> </div>
 
             <!-- display the amenities for the room type -->
             
 
-            <p class="text-gray-500"> rooms available: {{ $room_type->room->count() }} </p>
+            @php
+                // Count rooms of this type that meet the filter criteria
+                $roomCount = $room->room_type->room()
+                    ->when(isset($filters['occupancy']) && !empty($filters['occupancy']), function ($query) use ($filters) {
+                        $query->where('max_occupancy', '>=', $filters['occupancy']);
+                    })
+                    ->when(isset($filters['check_in_date']) && isset($filters['check_out_date']), function ($query) use ($filters) {
+                        // Add date availability filtering if dates are provided
+                        $query->whereDoesntHave('bookings', function ($q) use ($filters) {
+                            $q->where(function ($query) use ($filters) {
+                                $query->where('check_out_date', '>', $filters['check_in_date'])
+                                      ->where('check_in_date', '<', $filters['check_out_date']);
+                            });
+                        });
+                    })
+                    ->count();
+            @endphp
             
-                @foreach ($room_type->amenities as $icon) 
+            <p class="text-gray-500">Rooms available: {{ $roomCount }}</p>
+
+            
+                @foreach ($room->room_type->amenities as $icon) 
    
                     <span class="mdi {{$icon->icon}} icon" style="font-size:24px; color:#000;"></span> 
                 @endforeach
             <br>
             <a href="{{ route('rooms.index', [
-                'room_types_id' => $room_type->id,
+                'room_types_id' => $room->room_type->id,
                 'check_in_date' => $filters['check_in_date'] ?? null,
                 'check_out_date' => $filters['check_out_date'] ?? null,
                 'occupancy' => $filters['occupancy'] ?? null,

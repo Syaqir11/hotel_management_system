@@ -80,7 +80,7 @@
 
                 <img 
                     src="{{ $featuredRooms->room_type->getFirstMediaUrl('image')  }}" 
-                    alt="{{ $featuredRooms->room_type->name }}"
+                    alt="{{ $featuredRooms->id }}"
                     class="room-image"
                     >
 
@@ -92,7 +92,7 @@
                     </p>
 
                     <p class="price">
-                        RM {{ number_format($featuredRooms->room_type->price_per_night, 2) }} / night
+                        RM {{ number_format($featuredRooms->price_per_night, 2) }} / night
                     </p>
 
                     <a href="{{ route('rooms.show', $featuredRooms->id) }}" class="btn-book">
@@ -108,11 +108,11 @@
 
                 <img 
                     src="{{ $bestValueRoom->getFirstMediaUrl('image') }}" 
-                    alt="{{ $bestValueRoom->name }}"
+                    alt="{{ $bestValueRoom->id}}"
                     class="room-image"
                 >
                 <div class="room-body">
-                    <h2>{{ $bestValueRoom->name }}</h2>
+                    <h2>{{ $bestValueRoom->room_type->name }}</h2>
                     <p class="featured-reason">
                         {{ $bestValueRooms->featured_reason ?? 'Best price' }}
                     </p>
@@ -127,21 +127,21 @@
 
         @if($premiumRoom)
             <div class="premium-room-card">
-                <div class="premium-badge">👑 Premium Pick</div>
+                <div class="premium-badge">👑 Can Fit the Most</div>
                 <img 
-                    src="{{ $premiumRoom->getFirstMediaUrl('image') }}" 
-                    alt="{{ $premiumRoom->name }}"
+                    src="{{ $premiumRoom->room->getFirstMediaUrl('image') ?: asset('images/default-room.jpg')  }}" 
+                    alt="{{ $premiumRoom->room->id }}"
                     class="room-image"
                 >
                 <div class="room-body">
-                    <h2>{{ $premiumRoom->name }}</h2>
+                    <h2>{{ $premiumRoom->room_type->name }}</h2>
                     <p class="featured-reason">
                         {{ $premiumRoom->featured_reason ?? 'The most exclusive room' }}
                     </p>
-                    <p class="price">From RM {{ number_format($premiumRoom->price_per_night, 2) }}</p>
+                    <p class="price">From RM {{ number_format($premiumRoom->price_per_night, 2) }} / night</p>
 
                     <a href="{{ route('rooms.show', $premiumRoom->id) }}" class="btn-book">
-                        View Luxury
+                        Book Now
                     </a>
                 </div>    
             </div>
