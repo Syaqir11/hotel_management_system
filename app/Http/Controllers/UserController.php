@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
+use App\Helpers\ApiResponse;
+use App\Http\Requests\Role\UpdateRequest;
+use App\Http\Requests\User\StoreRequest;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -16,13 +20,14 @@ class UserController extends Controller
         //
     }
 
-    public function fetchUser()
+    public function list()
     {
         $user = User::all();
 
-        return response()->json([
-
-        ]);
+        return ApiResponse::success(
+            'Fetch users successfully',
+            $user,
+        );
     }
 
     /**
@@ -34,11 +39,29 @@ class UserController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * etore a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreRequest $request)
     {
-        //
+        try {
+            $user = DB::transaction(function () use ($request) {
+                return User::create($request->only([
+                    'name',
+                    'email',
+                    'password',
+                    'phone_number',
+                ]));
+            });
+            $user->syncRoles($request->only('roles'));
+            return ApiResponse::success(
+                'User created successfully',
+                $user
+            );
+        } catch (\Throwable $e) {
+            return ApiResponse::error(
+                'Failed to create user'
+            );
+        }
     }
 
     /**
@@ -46,7 +69,12 @@ class UserController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $user = User::with('roles')->find($id);
+
+        return ApiResponse::success(
+            "Fetch user successful",
+            $user
+        );
     }
 
     /**
@@ -60,9 +88,29 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateRequest $request, string $id)
     {
-        //
+        try {
+            $user = DB::transaction(function () use ($request, $id) {
+                $user = User::findOrFail($id);
+                $user->update($request->only([
+                    'name',
+                    'email',
+                    'password',
+                    'phone_number',
+                ]));
+                return $user;
+            });
+            $user->syncRoles($request->only('roles'));
+            return ApiResponse::success(
+                'User updated successfully',
+                $user
+            );
+        } catch (\Throwable $e) {
+            return ApiResponse::error(
+                'Failed to update user',
+            );
+        }
     }
 
     /**
@@ -70,6 +118,18 @@ class UserController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        try {
+            DB::transaction(function () use ($id) {
+                return User::findOrFail($id)->delete();
+            });
+
+            return ApiResponse::success(
+                'User deleted successfully',
+            );
+        } catch (\Throwable $e) {
+            return ApiResponse::error(
+                'Failed to delete user',
+            );
+        }
     }
 }

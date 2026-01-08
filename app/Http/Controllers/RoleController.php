@@ -6,6 +6,7 @@ use Spatie\Permission\Models\Role;
 use App\Http\Requests\Role\StoreRequest;
 use App\Http\Requests\Role\UpdateRequest;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\ApiResponse;
 
 class RoleController extends Controller
 {
@@ -16,12 +17,9 @@ class RoleController extends Controller
     {
         $role = Role::all();
 
-        return response()->json(
-            [
-                'success' => true,
-                'message' => 'Fetch roles successfully',
-                'data' => $role,
-            ]
+        return ApiResponse::success(
+            'Fetch roles successfully',
+            $role
         );
     }
 
@@ -39,16 +37,14 @@ class RoleController extends Controller
                 ]));
             });
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Role created successfully',
-                'data' => $role,
-            ]);
+            return ApiResponse::success(
+                'Role created successfully',
+                $role
+            );
         } catch (\Throwable $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to create role',
-            ]);
+            return ApiResponse::error(
+                'Failed to create role'
+            );
         }
     }
 
@@ -59,10 +55,10 @@ class RoleController extends Controller
     {
         $role = Role::find($id);
 
-        return response()->json([
+        return ApiResponse::success(
             "Fetch role successful",
-            $role,
-        ]);
+            $role
+        );
     }
 
     /**
@@ -81,24 +77,23 @@ class RoleController extends Controller
     {
         try {
             $role = DB::transaction(function () use ($request, $id) {
-                return Role::findOrFail($id)
-                    ->update($request->only([
-                        'name',
-                        'role_desc',
-                        'role_title',
-                    ]));
+                $role = Role::findOrFail($id);
+                $role->update($request->only([
+                    'name',
+                    'role_desc',
+                    'role_title',
+                ]));
+                return $role;
             });
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Role updated successfully',
-                'data' => $role,
-            ]);
+            return ApiResponse::success(
+                'Role updated successfully',
+                $role
+            );
         } catch (\Throwable $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to update role',
-            ]);
+            return ApiResponse::error(
+                'Failed to update role',
+            );
         }
     }
 
@@ -112,15 +107,13 @@ class RoleController extends Controller
                 return Role::findOrFail($id)->delete();
             });
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Role deleted successfully',
-            ]);
+            return ApiResponse::success(
+                'Role deleted successfully',
+            );
         } catch (\Throwable $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Failed to delete role',
-            ]);
+            return ApiResponse::error(
+                'Failed to delete role',
+            );
         }
     }
 }
