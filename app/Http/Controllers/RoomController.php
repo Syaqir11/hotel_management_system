@@ -54,7 +54,9 @@ class RoomController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Room $rooms) {}
+    public function show(Room $rooms) {
+        return redirect()->route('booking.create',['room_id'=>$rooms]);
+    }
 
     /**
      * Show the form for editing the specified resource.

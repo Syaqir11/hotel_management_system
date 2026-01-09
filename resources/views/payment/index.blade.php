@@ -32,7 +32,7 @@
                     @php
                         $nights = \Carbon\Carbon::parse($booking->check_in_date)
                             ->diffInDays(\Carbon\Carbon::parse($booking->check_out_date));
-                        $amount = $booking->room->room_type->price_per_night * max($nights, 1);
+                        $amount = $booking->room->price_per_night * max($nights, 1);
                     @endphp
 
                     <p class="text-lg font-semibold text-gray-800">Amount: RM{{ number_format($amount, 2) }}</p>
