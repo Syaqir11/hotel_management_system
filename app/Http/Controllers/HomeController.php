@@ -13,7 +13,7 @@ class HomeController extends Controller
         $featuredRooms = Room::where('is_featured',true)->first();
         $room=Room::where('is_featured',false)->get();
         $bestValueRoom=Room::orderBy('price_per_night')->first();
-        $premiumRoom=Room::orderByDesc('max_occupancy')->first()->room;
+        $premiumRoom=Room::orderByDesc('price_per_night')->first();
         
         return view('homepage', compact('featuredRooms','room','bestValueRoom','premiumRoom'));
     }
