@@ -6,34 +6,62 @@
     <title>Login</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center">
 
-    <H1>Login</H1>
-    <form action="{{ route('login.post') }}" method="POST">
+    <div class="bg-white p-8 rounded-xl shadow-md w-full max-w-md">
+        <h1 class="text-2xl font-bold text-gray-800 text-center mb-6">Login</h1>
 
-        @csrf
-        <label for="email">Email : </label>
-        <div class ="">
-            <input  
-            type="email"
-            placeholder="example@gmail.com"
-            name="email"
-            required
-            value="{{ old('email') }}"
+        @if ($errors->any())
+            <div class="mb-4 p-3 bg-red-100 text-red-700 rounded">
+                <ul class="list-disc pl-5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
+            @csrf
+
+            <div>
+                <label for="email" class="block mb-1 font-medium text-gray-700">Email</label>
+                <input 
+                    type="email"
+                    name="email"
+                    placeholder="example@gmail.com"
+                    required
+                    value="{{ old('email') }}"
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+            </div>
+
+            <div>
+                <label for="password" class="block mb-1 font-medium text-gray-700">Password</label>
+                <input 
+                    type="password"
+                    name="password"
+                    required
+                    class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                >
+            </div>
+
+            <button 
+                type="submit"
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg shadow-md transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
             >
-        </div>
+                Login
+            </button>
+        </form>
 
-        <label for="password">Password : </label>
-        <div class="">
-            <input 
-            type="password"
-            name="password"
-            required
-            >
+        <div class="mt-4 text-center text-gray-600">
+            
+            <p class="mt-2">
+                Don't have an account yet? 
+                <a href="{{ route('register') }}" class="text-blue-600 hover:underline">Register here</a>
+            </p>
         </div>
+    </div>
 
-        <button type="submit">Login</button>
-        <a href="/">Home</a>
-    </form>
 </body>
 </html>

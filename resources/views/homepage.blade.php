@@ -86,10 +86,15 @@
                         RM {{ number_format($featuredRooms->price_per_night, 2) }} / night
                     </p>
 
-                    <a href="{{ route('rooms.show', $featuredRooms->id) }}"
-                       class="block text-center bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">
-                        Book Now
-                    </a>
+                    <form action="{{ route('booking.create') }}" method="GET">
+                        
+                        <input type="hidden" name="room_id" id="room_id" value="{{ $bestValueRoom->id }}">
+                        <button type="submit"
+                            class="w-full md:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-md transition duration-300 ease-in-out
+                                focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            Book Now
+                        </button>
+                    </form>
                 </div>
             </div>
             @endif
@@ -116,10 +121,16 @@
                         RM {{ number_format($bestValueRoom->price_per_night, 2) }} / night
                     </p>
 
-                    <a href="{{ route('rooms.show', $bestValueRoom->id) }}"
-                       class="block text-center bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">
-                        Book Now
-                    </a>
+                    <form action="{{ route('booking.create') }}" method="GET">
+                        
+                        <input type="hidden" name="room_id" id="room_id" value="{{ $bestValueRoom->id }}">
+                        <button type="submit"
+                            class="w-full md:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-md transition duration-300 ease-in-out
+                                focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            Book Now
+                        </button>
+                    </form>
+                    
                 </div>
             </div>
             @endif
@@ -146,10 +157,15 @@
                         From RM {{ number_format($premiumRoom->price_per_night, 2) }} / night
                     </p>
 
-                    <a href="{{ route('rooms.show', $premiumRoom->id) }}"
-                       class="block text-center bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">
-                        Book Now
-                    </a>
+                    <form action="{{ route('booking.create') }}" method="GET">
+                        
+                        <input type="hidden" name="room_id" id="room_id" value="{{ $premiumRoom->id }}">
+                        <button type="submit"
+                            class="w-full md:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg shadow-md transition duration-300 ease-in-out
+                                focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                            Book Now
+                        </button>
+                    </form>
                 </div>
             </div>
             @endif

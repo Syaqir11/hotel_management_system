@@ -65,6 +65,7 @@ class BookingController extends Controller
      */
     public function create(Request $request)
     {
+        
         // Forward any preselected room or dates into the form
         return view('booking.form', [
             'room_id' => $request->query('room_id'),
