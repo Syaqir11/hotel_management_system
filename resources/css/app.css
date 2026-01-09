@@ -15,7 +15,7 @@
 .featured-room-card {
     display: flex;
     gap: 20px;
-    border: 2px solid #f5c518;
+    border: 2px solid #0000ff;
     border-radius: 12px;
     padding: 20px;
     margin-bottom: 40px;
@@ -26,7 +26,7 @@
 .value-room-card {
     display: flex;
     gap: 20px;
-    border: 2px solid #4caf50;
+    border: 2px solid #0000ff;
     border-radius: 12px;
     padding: 20px;
     margin-bottom: 40px;
@@ -37,7 +37,7 @@
 .premium-room-card {
     display: flex;
     gap: 20px;
-    border: 2px solid #9c27b0;
+    border: 2px solid #0000ff;
     border-radius: 12px;
     padding: 20px;
     margin-bottom: 40px;
@@ -49,8 +49,8 @@
     position: absolute;
     top: 15px;
     left: 15px;
-    background: #f5c518;
-    color: #000;
+    background: #0000ff;
+    color: #fff;
     padding: 6px 12px;
     font-weight: bold;
     border-radius: 6px;
@@ -60,8 +60,8 @@
     position: absolute;
     top: 15px;
     left: 15px;
-    background: #4caf50;
-    color: #000;
+    background: #0000ff;
+    color: #fff;
     padding: 6px 12px;
     font-weight: bold;
     border-radius: 6px;
@@ -71,7 +71,7 @@
     position: absolute;
     top: 15px;
     left: 15px;
-    background: #9c27b0;
+    background: #0000ff;
     color: #fff;
     padding: 6px 12px;
     font-weight: bold;
@@ -102,16 +102,20 @@
 
 .btn-book {
     display: inline-block;
-    background: #111;
+    background: #0000ff;
     color: #fff;
     padding: 10px 18px;
     border-radius: 6px;
     text-decoration: none;
 }
 
+
+
 .btn-book:hover {
     background: #333;
 }
+
+
 
 .room-cards-container {
     display: flex;             /* Flex layout */

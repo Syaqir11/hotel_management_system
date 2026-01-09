@@ -1,4 +1,4 @@
-
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -6,146 +6,155 @@
     <title>Welcome</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body>
+<body class="bg-gray-50 min-h-screen">
     <x-navbar />
-    <div class="max-w-4xl mx-auto my-10 p-6 bg-white rounded-xl shadow-md">
-        <h2 class="text-2xl font-bold mb-6 text-center text-gray-800">Check Room Availability</h2>
 
-        <form action="{{ route('room_types.index') }}" method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-            @csrf
+    <!-- Search Card -->
+    <div class="max-w-5xl mx-auto my-10 bg-white rounded-xl shadow p-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">
+            Check Room Availability
+        </h2>
 
-            <!-- Check-in date -->
-            <div class="flex flex-col">
-                <label for="check_in_date" class="mb-1 font-medium text-gray-700">Check-in Date</label>
-                <input 
-                    id="check_in_date" 
-                    type="date" 
-                    name="check_in_date" 
-                    min="{{ now()->toDateString() }}" 
-                    required
-                    class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:outline-none"
-                >
+        <form action="{{ route('room_types.index') }}" method="GET"
+              class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                    Check-in Date
+                </label>
+                <input type="date" name="check_in_date"
+                       min="{{ now()->toDateString() }}"
+                       required
+                       class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
             </div>
 
-            <!-- Check-out date -->
-            <div class="flex flex-col">
-                <label for="check_out_date" class="mb-1 font-medium text-gray-700">Check-out Date</label>
-                <input 
-                    id="check_out_date" 
-                    type="date" 
-                    name="check_out_date" 
-                    required
-                    class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:outline-none"
-                >
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                    Check-out Date
+                </label>
+                <input type="date" name="check_out_date"
+                       required
+                       class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
             </div>
 
-            <!-- Occupancy -->
-            <div class="flex flex-col">
-                <label for="occupancy" class="mb-1 font-medium text-gray-700">Occupancy</label>
-                <input 
-                    id="occupancy" 
-                    type="number" 
-                    name="occupancy" 
-                    min="1"
-                    placeholder="Number of Guests"
-                    class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:outline-none"
-                >
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                    Occupancy
+                </label>
+                <input type="number" name="occupancy" min="1"
+                       placeholder="Guests"
+                       class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500">
             </div>
 
-            <!-- Submit button -->
-            <div class="flex justify-center md:justify-start">
-                <button 
-                    type="submit" 
-                    class="w-full md:w-auto px-6 py-2.5 bg-primary-700 hover:bg-primary-800 text-white font-medium rounded-lg focus:ring-4 focus:ring-primary-300 transition-colors"
-                >
-                    View Rooms
-                </button>
-            </div>
+            <button type="submit"
+                    class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                View Rooms
+            </button>
         </form>
     </div>
-    
-        <section class="my-12 max-w-6xl mx-auto px-4">
-            <h2 class="text-3xl font-bold text-gray-800 mb-4 border-b-4 border-primary-500 inline-block pb-2">
-                Popular Rooms
-            </h2>
-            <p class="text-gray-600 mb-8">
-                Explore our most booked and recommended rooms. Perfect for any stay!
-            </p>
-        </section>
-        <section class="room-cards-container">
-        @if($featuredRooms)
 
-            <div class="featured-room-card">
-                <div class="featured-badge">⭐ Featured</div>
+    <!-- Popular Rooms -->
+    <section class="max-w-6xl mx-auto px-4 mb-12">
+        <h2 class="text-3xl font-bold text-gray-800 mb-2">
+            Popular Rooms
+        </h2>
+        <p class="text-gray-600 mb-8">
+            Explore our most booked and recommended rooms.
+        </p>
 
-                <img 
-                    src="{{ $featuredRooms->room_type->getFirstMediaUrl('image')  }}" 
-                    alt="{{ $featuredRooms->id }}"
-                    class="room-image"
-                    >
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Featured -->
+            @if($featuredRooms)
+            <div class="bg-white rounded-xl shadow overflow-hidden">
+                <div class="relative">
+                    <img src="{{ $featuredRooms->room_type->getFirstMediaUrl('image') }}"
+                         class="h-48 w-full object-cover">
+                    <span class="absolute top-2 left-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">
+                        ⭐ Featured
+                    </span>
+                </div>
 
-                <div class="room-body">
-                    <h2>{{ $featuredRooms->room_type->name }}</h2>
-
-                    <p class="featured-reason">
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold">
+                        {{ $featuredRooms->room_type->name }}
+                    </h3>
+                    <p class="text-sm text-gray-500 mb-2">
                         {{ $featuredRooms->featured_reason ?? 'Most booked this month' }}
                     </p>
-
-                    <p class="price">
+                    <p class="font-bold text-gray-800 mb-4">
                         RM {{ number_format($featuredRooms->price_per_night, 2) }} / night
                     </p>
 
-                    <a href="{{ route('rooms.show', $featuredRooms->id) }}" class="btn-book">
+                    <a href="{{ route('rooms.show', $featuredRooms->id) }}"
+                       class="block text-center bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">
                         Book Now
                     </a>
                 </div>
             </div>
-        @endif
+            @endif
 
-        @if($bestValueRoom)
-            <div class="value-room-card">
-                <div class="value-badge">💎 Best Value</div>
+            <!-- Best Value -->
+            @if($bestValueRoom)
+            <div class="bg-white rounded-xl shadow overflow-hidden">
+                <div class="relative">
+                    <img src="{{ $bestValueRoom->getFirstMediaUrl('image') }}"
+                         class="h-48 w-full object-cover">
+                    <span class="absolute top-2 left-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">
+                        💎 Best Value
+                    </span>
+                </div>
 
-                <img 
-                    src="{{ $bestValueRoom->getFirstMediaUrl('image') }}" 
-                    alt="{{ $bestValueRoom->id}}"
-                    class="room-image"
-                >
-                <div class="room-body">
-                    <h2>{{ $bestValueRoom->room_type->name }}</h2>
-                    <p class="featured-reason">
-                        {{ $bestValueRooms->featured_reason ?? 'Best price' }}
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold">
+                        {{ $bestValueRoom->room_type->name }}
+                    </h3>
+                    <p class="text-sm text-gray-500 mb-2">
+                        Best price for comfort
                     </p>
-                    <p class="price">RM {{ number_format($bestValueRoom->price_per_night, 2) }} / night</p>
+                    <p class="font-bold text-gray-800 mb-4">
+                        RM {{ number_format($bestValueRoom->price_per_night, 2) }} / night
+                    </p>
 
-                    <a href="{{ route('rooms.show', $bestValueRoom->id) }}" class="btn-book">
+                    <a href="{{ route('rooms.show', $bestValueRoom->id) }}"
+                       class="block text-center bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">
                         Book Now
                     </a>
                 </div>
             </div>
-        @endif
+            @endif
 
-        @if($premiumRoom)
-            <div class="premium-room-card">
-                <div class="premium-badge">👑 Can Fit the Most</div>
-                <img 
-                    src="{{ $premiumRoom->room->getFirstMediaUrl('image') ?: asset('images/default-room.jpg')  }}" 
-                    alt="{{ $premiumRoom->room->id }}"
-                    class="room-image"
-                >
-                <div class="room-body">
-                    <h2>{{ $premiumRoom->room_type->name }}</h2>
-                    <p class="featured-reason">
-                        {{ $premiumRoom->featured_reason ?? 'The most exclusive room' }}
+            <!-- Premium -->
+            @if($premiumRoom)
+            <div class="bg-white rounded-xl shadow overflow-hidden">
+                <div class="relative">
+                    <img src="{{ $premiumRoom->room?->getFirstMediaUrl('image') ?: asset('images/default-room.jpg')}}"
+                         class="h-48 w-full object-cover">
+                    <span class="absolute top-2 left-2 bg-blue-600 text-white text-xs font-semibold px-2 py-1 rounded">
+                        👑 Premium
+                    </span>
+                </div>
+
+                <div class="p-4">
+                    <h3 class="text-lg font-semibold">
+                        {{ $premiumRoom->room_type->name }}
+                    </h3>
+                    <p class="text-sm text-gray-500 mb-2">
+                        Premium spacious option
                     </p>
-                    <p class="price">From RM {{ number_format($premiumRoom->price_per_night, 2) }} / night</p>
+                    <p class="font-bold text-gray-800 mb-4">
+                        From RM {{ number_format($premiumRoom->price_per_night, 2) }} / night
+                    </p>
 
-                    <a href="{{ route('rooms.show', $premiumRoom->id) }}" class="btn-book">
+                    <a href="{{ route('rooms.show', $premiumRoom->id) }}"
+                       class="block text-center bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700">
                         Book Now
                     </a>
-                </div>    
+                </div>
             </div>
-        @endif
+            @endif
+
+        </div>
     </section>
 </body>
 </html>

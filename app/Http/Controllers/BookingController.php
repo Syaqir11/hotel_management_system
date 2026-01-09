@@ -102,6 +102,10 @@ class BookingController extends Controller
             );
         }
     }
+    public function history(){  //booking history for current logged in user
+        $bookings = Auth::user()->booking;
+        return view('booking.history',['bookings'=>$bookings]);
+    }
 
     /**
      * Display the specified resource.
