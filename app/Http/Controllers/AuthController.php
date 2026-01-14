@@ -60,7 +60,7 @@ class AuthController extends Controller
             'phone_number' => 'required|string|max:255',
         ]);
         $user = User::create($validated);
-        $user->syncRoles('staff');
+        $user->syncRoles('user');
         Auth::login($user);
         return redirect()->route('homepage.index');
     }

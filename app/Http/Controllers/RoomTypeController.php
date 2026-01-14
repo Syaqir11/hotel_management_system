@@ -41,7 +41,7 @@ class RoomTypeController extends Controller
             }
         }
 
-        return view('room.room_type', [
+        return view('customer.room.room_type', [
             'rooms' => $rooms,
             'filters' => $request->only(['check_in_date', 'check_out_date', 'occupancy']),
         ]);

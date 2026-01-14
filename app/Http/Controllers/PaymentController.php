@@ -7,76 +7,83 @@ use App\Models\Booking;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use App\Helpers\ApiResponse;
 
 class PaymentController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Show payment page for a specific booking
      */
-    public function index()
+    public function index($bookingId = null)
     {
-        // Get the latest booking for the authenticated user
-        $booking = Auth::check()
-            ? Booking::with(['room.room_type'])
+        // If booking ID is provided, use it
+        // Otherwise, get the latest booking
+        $booking = $bookingId 
+            ? Booking::with(['room.room_type'])->findOrFail($bookingId)
+            : Booking::with(['room.room_type'])
                 ->where('user_id', Auth::id())
                 ->latest()
-                ->first()
-            : null;
+                ->first();
 
-        return view('payment.index', compact('booking'));
+        if (!$booking) {
+            return redirect()->route('home')->with('error', 'No booking found');
+        }
+
+        return view('customer.payment.index', compact('booking'));
     }
 
     /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        return view('payment');
-    }
-
-    /**
-     * Store a newly created resource in storage.
+     * Store payment (JSON endpoint)
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'booking_id' => 'required',
-            'amount' => 'required|numeric',
-            'payment_method' => 'required|string',
-        ]);
-        Payment::create($validated);
-        return view('payment.gateaway', $validated);
-    }
+        try {
+            $validated = $request->validate([
+                'booking_id' => 'required|exists:bookings,id',
+                'amount' => 'required|numeric|min:0',
+                'payment_method' => 'required|string|in:QR,Debit,CC,Cash',
+            ]);
 
-    /** 
-     * Display the specified resource.
-     */
-    public function show(Payment $payment)
-    {
-        //
+            // Create payment
+            $payment = Payment::create([
+                'booking_id' => $validated['booking_id'],
+                'amount' => $validated['amount'],
+                'payment_method' => $validated['payment_method'],
+                'payment_status' => 'paid', // or 'paid' for demo
+            ]);
+
+            // Load payment with booking details
+            $payment->load(['booking.room.room_type']);
+
+            return ApiResponse::success(
+                'Payment created successfully',
+                $payment
+            );
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+
+        } catch (\Throwable $e) {
+            \Log::error('Payment creation failed: ' . $e->getMessage());
+            
+            return ApiResponse::error(
+                'Failed to process payment: ' . $e->getMessage(),
+                500
+            );
+        }
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Show payment gateway/success page
      */
-    public function edit(Payment $payment)
+    public function gateway($paymentId)
     {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Payment $payment)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Payment $payment)
-    {
-        //
+        $payment = Payment::with(['booking.room.room_type'])->findOrFail($paymentId);
+        
+        return view('customer.payment.gateaway', compact('payment'));
     }
 }
