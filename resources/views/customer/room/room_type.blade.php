@@ -1,14 +1,5 @@
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Room Type</title>
-    <link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" rel="stylesheet">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-gray-100">
-    <x-navbar />
-
+@extends('layout.customer')
+@section('content')
     <div class="max-w-6xl mx-auto px-4 py-10 space-y-8">
         <h1 class="text-3xl font-bold text-gray-800">Available Room Types</h1>
 
@@ -92,5 +83,4 @@
             </div>
         @endforeach
     </div>
-</body>
-</html>
+@endsection

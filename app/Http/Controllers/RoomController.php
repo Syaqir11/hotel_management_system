@@ -35,7 +35,7 @@ class RoomController extends Controller
         }
 
         $rooms = $query->get();
-        return view('room.lists', compact('rooms'));
+        return view('customer.room.lists', compact('rooms'));
     }
 
     /**

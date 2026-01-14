@@ -30,11 +30,12 @@ Route::prefix('booking')->name('booking.')->middleware('auth')->group(function (
     Route::get('/create', [BookingController::class, 'create'])->name('create');
     Route::get('/history', [BookingController::class,'history'])->name('history');
     Route::post('/store', [BookingController::class,'store'])->name('store');
+    Route::get('/list', [BookingController::class,'list'])->name('list');
 });
 
 Route::prefix('payment')->name('payment.')->middleware('auth')->group(function () {
-    Route::get('/', [PaymentController::class, 'index'])->name('index');
-    Route::get('/create', [PaymentController::class, 'create'])->name('create');
+    Route::get('/{bookingId}', [PaymentController::class, 'index'])->name('index');
+    Route::get('/gateway/{paymentId}', [PaymentController::class, 'gateway'])->name('gateway');
     Route::post('/store', [PaymentController::class, 'store'])->name('store');
 });
 

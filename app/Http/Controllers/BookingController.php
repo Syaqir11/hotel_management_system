@@ -2,36 +2,40 @@
 
 namespace App\Http\Controllers;
 
-use App\Helpers\ApiResponse;
-use App\Http\Requests\Booking\UpdateRequest;
-use App\Http\Requests\Booking\StoreRequest;
+use App\Models\Room;
 use App\Models\Booking;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use App\Enums\BookingStatus;
+use App\Helpers\ApiResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Http\Requests\Booking\StoreRequest;
+use App\Http\Requests\Booking\UpdateRequest;
 
 class BookingController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
+    
     public function list(Request $request)
     {
         try {
+            
             $user = Auth::user();
-
+            
             if (!$user->hasAnyRole(['staff','admin'])) {
-                $bookings = Booking::with('room.amenity')
-                    ->where('user_id', $user->id)
+                
+                $bookings = Booking::with(['room.room_type','payment'])->where('user_id', $user->id)
                     ->orderBy('created_at', 'desc')
                     ->paginate(10);
-
+                
                 return ApiResponse::success(
                     'Fetch booking succesfully',
                     $bookings
                 );
             }
+            
             $query = $request->query('query');
 
             $bookings = Booking::query()
@@ -67,7 +71,7 @@ class BookingController extends Controller
     {
         
         // Forward any preselected room or dates into the form
-        return view('booking.form', [
+        return view('customer.booking.form', [
             'room_id' => $request->query('room_id'),
             'check_in_date' => $request->query('check_in_date'),
             'check_out_date' => $request->query('check_out_date'),
@@ -81,31 +85,38 @@ class BookingController extends Controller
     {
         try {
             $booking = DB::transaction(function () use ($request) {
-                return Booking::create($request->only([
+                
+                // Create the booking
+                $booking = Booking::create($request->only([
                     'user_id',
                     'room_id',
                     'check_in_date',
                     'check_out_date',
                 ]));
+                
+                // Update room status
+                $room = Room::findOrFail($request->room_id);
+                $room->update(['status' => 'occupied']);
+
+                // Load relationships for response
+                return $booking->load(['room.room_type']);
             });
 
-            // Redirect to payment page with booking ID
-            return redirect()->route('payment.index', ['booking' => $booking->id])
-                ->with('success', 'Booking created successfully. Please proceed to payment.');
-
             return ApiResponse::success(
-                'Booking created succesfully',
+                'Booking created successfully',
                 $booking
             );
-        } catch (\Throwable $e) {
+
+        } catch (\Throwable $e) { 
             return ApiResponse::error(
-                'Failed to created booking'
+                'Failed to create booking: '
             );
         }
     }
     public function history(){  //booking history for current logged in user
         $bookings = Auth::user()->booking;
-        return view('booking.history',['bookings'=>$bookings]);
+        
+        return view('customer.booking.history',['bookings'=>$bookings]);
     }
 
     /**

@@ -15,6 +15,6 @@ class HomeController extends Controller
         $bestValueRoom=Room::orderBy('price_per_night')->first();
         $premiumRoom=Room::orderByDesc('price_per_night')->first();
         
-        return view('homepage', compact('featuredRooms','room','bestValueRoom','premiumRoom'));
+        return view('customer.homepage.homepage', compact('featuredRooms','room','bestValueRoom','premiumRoom'));
     }
 }
