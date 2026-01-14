@@ -26,7 +26,6 @@ class User extends Authenticatable
         'email',
         'password',
         'phone_number',
-        'roles_id',
     ];
 
     /**
@@ -56,9 +55,5 @@ class User extends Authenticatable
     public function booking()
     {
         return $this->hasMany(Booking::class);
-    }
-    public function role()
-    {
-        return $this->belongsTo(UserRole::class);
     }
 }

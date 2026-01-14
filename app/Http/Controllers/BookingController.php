@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Room;
 use App\Models\Booking;
 use App\Enums\BookingStatus;
+use Carbon\Traits\ToStringFormat;
 use App\Helpers\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,15 @@ class BookingController extends Controller
     /**
      * Display a listing of the resource.
      */
-    
+    public function getTotalBooking()
+    {
+        $bookingCount = Booking::count();
+
+        return ApiResponse::success(
+            'Fetch total booking successfully',
+            $bookingCount
+        );
+    }
     public function list(Request $request)
     {
         try {
@@ -25,6 +34,9 @@ class BookingController extends Controller
             $user = Auth::user();
             
             if (!$user->hasAnyRole(['staff','admin'])) {
+                //buat untuk kalau xde data
+                $bookings = Booking::with('room.amenity')
+                    ->where('user_id', $user->id)
                 
                 $bookings = Booking::with(['room.room_type','payment'])->where('user_id', $user->id)
                     ->orderBy('created_at', 'desc')
@@ -35,13 +47,23 @@ class BookingController extends Controller
                     $bookings
                 );
             }
-            
+            if ($request->query('from') === 'dashboard') {
+                $bookings = Booking::with('room', 'user')
+                    ->orderBy('created_at', 'desc')
+                    ->limit(7)
+                    ->get();
+
+                return ApiResponse::success(
+                    'Fetch booking successfully',
+                    $bookings
+                );
+            }
             $query = $request->query('query');
 
-            $bookings = Booking::query()
-                ->when($query . function ($q) use ($query) {
+            $bookings = Booking::query()->with('user', 'room')
+                ->when($query, function ($q) use ($query) {
                     $q->where('id', 'like', "%{$query}%")
-                        ->orWhere('room_id', "%{$query}%")
+                        ->orWhere('room_id', 'like', "%{$query}%")
                         ->orWhereHas('user', function ($u) use ($query) {
                             $u->where('name', 'like', "%{$query}%");
                         });
@@ -55,7 +77,7 @@ class BookingController extends Controller
             );
         } catch (\Throwable $e) {
             return ApiResponse::error(
-                'Failed to created booking'
+                'Failed to fetch booking - Controller',
             );
         }
     }
@@ -103,8 +125,13 @@ class BookingController extends Controller
             });
 
             return ApiResponse::success(
-                'Booking created successfully',
-                $booking
+                'Booking created succesfully',
+                $booking->only([
+                    'user_id',
+                    'room_id',
+                    'check_in_date',
+                    'check_out_date',
+                ])
             );
 
         } catch (\Throwable $e) { 
@@ -252,4 +279,5 @@ class BookingController extends Controller
             );
         }
     }
+
 }

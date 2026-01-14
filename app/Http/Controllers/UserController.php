@@ -10,11 +10,30 @@ use App\Http\Requests\Role\UpdateRequest;
 use App\Http\Requests\User\StoreRequest;
 use Illuminate\Support\Facades\DB;
 
+use function PHPUnit\Framework\isEmpty;
+
 class UserController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
+    public function getTotalUser()
+    {
+        $userCount = User::count();
+
+        return ApiResponse::success(
+            'Fetch total user successfully',
+            $userCount
+        );
+    }
+    public function getTotalStaff()
+    {
+        $staffCount = User::role('staff')->count();
+        return ApiResponse::success(
+            'Fetch total staff successfully',
+            $staffCount
+        );
+    }
     public function index()
     {
         //
@@ -75,6 +94,28 @@ class UserController extends Controller
             "Fetch user successful",
             $user
         );
+    }
+
+    public function checkEmail(Request $request)
+    {
+        try {
+            $user = User::where('email', $request->query('query'))->first();
+
+            if (!$user) {
+                return ApiResponse::error(
+                    'User not found'
+                );
+            }
+
+            return ApiResponse::success(
+                'User found',
+                $user
+            );
+        } catch (\Throwable $e) {
+            return ApiResponse::error(
+                'Something went wrong when checking the email'
+            );
+        }
     }
 
     /**

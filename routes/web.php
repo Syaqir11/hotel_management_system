@@ -53,6 +53,5 @@ Route::middleware(['auth',AdminMiddleware::class])
 
 Route::get('/error', fn() => view('error.404'))->name('error.404');
 
-
-
 require __DIR__ . '/Api/Role/web.php';
+require __DIR__ . '/Api/Admin/web.php';
