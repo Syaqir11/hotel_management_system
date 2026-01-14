@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\Routing\Route;
+use App\Helpers\ApiResponse;
 
 class AuthController extends Controller
 {
@@ -16,6 +17,16 @@ class AuthController extends Controller
     public function index()
     {
         //
+    }
+
+    public function getAuthUser()
+    {
+        $user = Auth::user();
+
+        return ApiResponse::success(
+            'Fetch auth use successfully',
+            $user
+        );
     }
     public function showLogin()
     {

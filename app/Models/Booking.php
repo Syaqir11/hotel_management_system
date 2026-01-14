@@ -17,16 +17,27 @@ class Booking extends Model
         'status' => BookingStatus::class,
     ];
 
+    protected $appends = ['status_label', 'status_color'];
+
     public function room()
     {
-        return $this -> belongsTo(Room::class);
+        return $this->belongsTo(Room::class);
     }
     public function user()
     {
-        return $this -> belongsTo(User::class);
+        return $this->belongsTo(User::class);
     }
     public function payment()
     {
         return $this -> hasOne(Payment::class);
+    }
+
+    public function getStatusLabelAttribute()
+    {
+        return $this->status->label();
+    }
+    public function getStatusColorAttribute()
+    {
+        return $this->status->color();
     }
 }
