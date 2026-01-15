@@ -34,11 +34,8 @@ class BookingController extends Controller
             $user = Auth::user();
             
             if (!$user->hasAnyRole(['staff','admin'])) {
-                //buat untuk kalau xde data
-                $bookings = Booking::with('room.amenity')
-                    ->where('user_id', $user->id)
-                
-                $bookings = Booking::with(['room.room_type','payment'])->where('user_id', $user->id)
+
+                $bookings = Booking::with(['room.room_type.amenities','payment'])->where('user_id', $user->id)
                     ->orderBy('created_at', 'desc')
                     ->paginate(10);
                 
@@ -127,6 +124,7 @@ class BookingController extends Controller
             return ApiResponse::success(
                 'Booking created succesfully',
                 $booking->only([
+                    'id',
                     'user_id',
                     'room_id',
                     'check_in_date',

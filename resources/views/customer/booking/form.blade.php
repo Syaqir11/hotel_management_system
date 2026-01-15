@@ -49,7 +49,7 @@
                     type="date" 
                     name="check_in_date" 
                     id="check_in_date" 
-                    value="{{ old('check_in_date', $check_in_date ?? '') }}" 
+                    value="{{ old('check_in_date', $check_in_date ??  now()->toDateString() ) }}" 
                     required
                     class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
@@ -61,7 +61,7 @@
                     type="date" 
                     name="check_out_date" 
                     id="check_out_date" 
-                    value="{{ old('check_out_date', $check_out_date ?? '') }}" 
+                    value="{{ old('check_out_date', $check_out_date ?? now()->addDay()->toDateString() ) }}" 
                     required
                     class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
@@ -123,9 +123,10 @@
                     }
                     return;
                 }
-
+                
                 // Success - redirect to payment page
                 if (data.success && data.data.id) {
+                    
                     console.log('Redirecting to:', `/payment/${data.data.id}`);
                     window.location.href = `/payment/${data.data.id}`;
                 }
