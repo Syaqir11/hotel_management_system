@@ -18,6 +18,7 @@ class PaymentController extends Controller
     {
         // If booking ID is provided, use it
         // Otherwise, get the latest booking
+        
         $booking = $bookingId 
             ? Booking::with(['room.room_type'])->findOrFail($bookingId)
             : Booking::with(['room.room_type'])

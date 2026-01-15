@@ -6,7 +6,7 @@
     <title>Welcome</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-gray-50 min-h-screen">
+<body class="bg-gray-50 min-h-screen scrollbar-hide">
     <x-navbar />
     @yield('content')
 </body>

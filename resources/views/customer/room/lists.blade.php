@@ -1,6 +1,6 @@
 @extends('layout.customer')
 @section('content')
-    <div class="max-w-6xl mx-auto px-4 py-10">
+    <div class="max-w-6xl mx-auto px-4 py-10 scrollbar-hide">
         <h1 class="text-3xl font-bold text-gray-800 mb-8">
             Available Rooms
         </h1>
