@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use App\Models\Room;
 use Illuminate\Http\Request;
+use App\Helpers\ApiResponse;
 
 class RoomController extends Controller
 {
@@ -22,7 +23,7 @@ class RoomController extends Controller
         }
 
         // Filter out rooms that are occupied during the requested date range
-        if ($request->filled('check_in_date','check_out_date','occupancy')) {
+        if ($request->filled('check_in_date', 'check_out_date', 'occupancy')) {
             $checkIn = $request->check_in_date;
             $checkOut = $request->check_out_date;
             $occupancy = $request->occupancy;
@@ -36,6 +37,58 @@ class RoomController extends Controller
 
         $rooms = $query->get();
         return view('customer.room.lists', compact('rooms'));
+    }
+
+    public function checkAvailableRooms(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'check_in_date' => 'required|date|after_or_equal:today',
+                'check_out_date' => 'required|date|after:check_in_date',
+                'occupancy' => 'nullable|integer|min:1',
+                'exclude_booking_id' => 'nullable|integer',
+            ]);
+
+            $checkIn = $validated['check_in_date'];
+            $checkOut = $validated['check_out_date'];
+            $occupancy = $validated['occupancy'] ?? 1;
+            $excludeBookingId = $validated['exclude_booking_id'] ?? null;
+
+            $availableRooms = Room::with('room_type')
+                ->select('id', 'room_types_id', 'max_occupancy', 'price_per_night')
+                ->where('max_occupancy', '>=', $occupancy)
+                ->whereDoesntHave('bookings', function ($query) use ($checkIn, $checkOut, $excludeBookingId) {
+                    $query
+                        ->when($excludeBookingId, function ($q) use ($excludeBookingId) {
+                            $q->where('id', '!=', $excludeBookingId);
+                        })
+                        ->where(function ($q) use ($checkIn, $checkOut) {
+                            $q->whereBetween('check_in_date', [$checkIn, $checkOut])
+                                ->orWhereBetween('check_out_date', [$checkIn, $checkOut])
+                                ->orWhere(function ($overlap) use ($checkIn, $checkOut) {
+                                    $overlap->where('check_in_date', '<=', $checkIn)
+                                        ->where('check_out_date', '>=', $checkOut);
+                                });
+                        })
+                        ->whereIn('status', ['pending', 'confirmed']);
+                })
+                ->orderBy('id')
+                ->get();
+
+
+            return ApiResponse::success(
+                'Available rooms fetched successfully',
+                $availableRooms
+            );
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return ApiResponse::error(
+                'Validation Error'
+            );
+        } catch (\Throwable $e) {
+            return ApiResponse::error(
+                'Failed to fetch available rooms'
+            );
+        }
     }
 
     /**
@@ -54,8 +107,9 @@ class RoomController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Room $rooms) {
-        return redirect()->route('booking.create',['room_id'=>$rooms]);
+    public function show(Room $rooms)
+    {
+        return redirect()->route('booking.create', ['room_id' => $rooms]);
     }
 
     /**

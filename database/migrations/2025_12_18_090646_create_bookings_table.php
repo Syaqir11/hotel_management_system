@@ -15,6 +15,7 @@ return new class extends Migration {
             $table->unsignedBigInteger('user_id')->nullable();
             $table->unsignedBigInteger('guest_id')->nullable();
             $table->unsignedBigInteger('room_id');
+            $table->integer('occupancy');
             $table->date('check_in_date');
             $table->date('check_out_date');
             $table->string('status')->default('pending');

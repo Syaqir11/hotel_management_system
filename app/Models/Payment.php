@@ -7,13 +7,30 @@ use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
 {
-    /** @use HasFactory<\Database\Factories\PaymentFactory> */
     use HasFactory;
 
-    protected $fillable = ['booking_id','amount','payment_method','payment_status'];
+    protected $fillable = [
+        'booking_id',
+        'payment_method',
+        'amount_paid',
+        'change',
+        'reference_number',
+        'staff_name',
+        'status',
+    ];
 
-    public function booking(){
-        return $this->BelongsTo(Booking::class);
+    protected $casts = [
+        'amount_paid' => 'decimal:2',
+        'change' => 'decimal:2',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
+
+    /**
+     * Get the booking that owns the payment.
+     */
+    public function booking()
+    {
+        return $this->belongsTo(Booking::class);
     }
 }
-

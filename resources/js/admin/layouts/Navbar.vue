@@ -8,13 +8,21 @@ import {
     NavigationMenuItem,
     NavigationMenuList,
 } from '@/components/ui/navigation-menu'
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuGroup,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 const authUser = ref([])
 const error = ref(null)
 
 const fetchAuthUser = async () => {
     try {
-        const response = await fetch('get_auth_user', {
+        const response = await fetch('/admin/get_auth_user', {
             header: {
                 'Accept': 'application/json'
             }
@@ -62,11 +70,25 @@ onMounted(() => {
             <NavigationMenu>
                 <NavigationMenuList>
                     <NavigationMenuItem>
-                        <Avatar
-                            class="h-9 w-9 border border-zinc-800 hover:opacity-80 transition-opacity cursor-pointer">
-                            <AvatarImage src="https://github.com/shadcn.png" alt="@user" />
-                            <AvatarFallback>AR</AvatarFallback>
-                        </Avatar>
+                        <DropdownMenu class="bg-zinc-900">
+                            <DropdownMenuTrigger as-child>
+                                <Avatar
+                                    class="h-9 w-9 border border-zinc-800 hover:opacity-80 transition-opacity cursor-pointer">
+                                    <AvatarImage src="https://github.com/shadcn.png" alt="@user" />
+                                    <AvatarFallback>AR</AvatarFallback>
+                                </Avatar>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent class="w-56 relative" align="start">
+                                <DropdownMenuGroup>
+                                    <DropdownMenuItem>
+                                        Profile
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem class="text-red-500 hover:text-red-300">
+                                        Logout
+                                    </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
                     </NavigationMenuItem>
                 </NavigationMenuList>
             </NavigationMenu>
