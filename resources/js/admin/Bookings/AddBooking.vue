@@ -1,25 +1,17 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { useBookingForm } from './composables/useBookingForm'
+import { useBookingSteps } from './composables/useBookingSteps'
+import { Form } from '@/components/ui/form'
 import { Button } from '@/components/ui/button'
-import { Plus, CalendarIcon, Search } from 'lucide-vue-next'
-
 import {
     Dialog,
     DialogContent,
     DialogTrigger,
+    DialogHeader,
+    DialogTitle,
 } from '@/components/ui/dialog'
-
-import {
-    Form,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormControl,
-    FormMessage,
-} from '@/components/ui/form'
-
-import { Input } from '@/components/ui/input'
-
+import { Plus } from 'lucide-vue-next'
 import {
     Stepper,
     StepperItem,
@@ -27,354 +19,139 @@ import {
     StepperTrigger,
     StepperTitle,
 } from '@/components/ui/stepper'
-import { Calendar } from '@/components/ui/calendar'
-import {
-    Popover,
-    PopoverTrigger,
-    PopoverContent,
-} from '@/components/ui/popover'
-import {
-    DateFormatter,
-    getLocalTimeZone,
-    today
-} from '@internationalized/date'
-import { cn } from '@/lib/utils'
 
-const stepIndex = ref(1)
+import Step1Identity from './steps/Step1Identity.vue'
+import Step2Room from './steps/Step2Room.vue'
+import Step3Finalize from './steps/Step3Finalize.vue'
 
-const steps = [
-    {
-        step: 1,
-        title: 'Identity'
-    },
-    {
-        step: 2,
-        title: 'Room Selection'
-    },
-    {
-        step: 3,
-        title: 'Finalize'
-    },
-]
 
-const df = new DateFormatter('en-US', { dateStyle: 'long' })
-const defaultPlaceholder = today(getLocalTimeZone())
-const error = ref({})
-const successMessage = ref('')
-const isSubmitting = ref(false)
-const checkingEmail = ref(false)
-const emailStatus = ref(null)
-const foundUser = ref(null)
+const {
+    stepIndex,
+    steps,
+    isFirstStep,
+    isLastStep,
+    canProceedToNextStep,
+    goToNextStep,
+    goToPreviousStep,
+} = useBookingSteps()
 
-function getError(fieldName) {
-    if (error.value[fieldName] && error.value[fieldName].length > 0) {
-        return error.value[fieldName][0]
+const {
+    dialogOpen,
+    error,
+    successMessage,
+    isSubmitting,
+    checkingEmail,
+    emailStatus,
+    foundUser,
+    getError,
+    clearError,
+    checkEmail,
+    submitBooking,
+    resetForm,
+} = useBookingForm(stepIndex)
+
+
+watch(dialogOpen, (isOpen) => {
+    if (!isOpen) {
+        resetForm()
     }
-    return null
-}
-
-function isDateInPast(date) {
-    const todayDate = today(getLocalTimeZone())
-    return date.compare(todayDate) < 0
-}
-const checkEmail = async (email, setFieldValue) => {
-    try {
-        checkingEmail.value = true
-        emailStatus.value = null
-        foundUser.value = null
-
-        const response = await fetch(`booking_management/add_booking/check_email?query=${email}`, {
-            headers: {
-                'Accept': 'application/json'
-            }
-        })
-        if (!response.ok) {
-            throw new Error('Failed to check user email')
-        }
-        const data = await response.json()
-
-        if (data.success) {
-            emailStatus.value = 'found'
-            foundUser.value = data.data || data.data.data
-            setFieldValue('name', data.data.name)
-            setFieldValue('phone_number', data.data.phone_number)
-        } else {
-            emailStatus.value = 'not_found'
-            setFieldValue('name', '')
-            setFieldValue('phone_number', '')
-
-        }
-    } catch (err) {
-        console.error(err)
-    } finally {
-        checkingEmail.value = false
-    }
-
-}
-const onSubmit = async (values) => {
-    try {
-        error.value = {}
-        successMessage.value = ''
-        isSubmitting.value = true
-
-        const payload = {
-            ...values,
-            user_id: foundUser.value?.id ?? null,
-            is_guest: !foundUser.value,
-            check_in_date: values.check_in_date?.toString(),
-            check_out_date: values.check_out_date?.toString(),
-        }
-
-        const response = await fetch('/admin/booking_management/add_booking', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': document
-                    .querySelector('meta[name="csrf-token"]')
-                    .getAttribute('content'),
-            },
-            body: JSON.stringify(payload),
-        })
-        const data = await response.json()
-        console.log(data)
-        if (response.status === 422) {
-            error.value = data.errors || {}
-            const step1Fields = ['user_id', 'email', 'phone']
-            const step2Fields = ['check_in_date', 'check_out_date', 'room_id']
-            const errorFields = Object.keys(error.value)
-
-            if (errorFields.some(field => step1Fields.includes(field))) {
-                stepIndex.value = 1
-            } else if (errorFields.some(field => step2Fields.includes(field))) {
-                stepIndex.value = 2
-            }
-            throw new Error('Validation failed')
-        }
-        if (!response.ok || !data.success) {
-            throw new Error(data.message || 'Failed to create booking')
-        }
-        successMessage.value = data.message || 'Booking created successfully!'
-        stepIndex.value = steps.length
-    } catch (err) {
-        console.error('Error submitting booking:', err)
-    } finally {
-        isSubmitting.value = false
-    }
-}
+})
 </script>
 
 <template>
-    <Dialog>
-        <DialogTrigger as-child class="flex self-end">
-            <Button variant="outline" class="bg-green-900 text-zinc-300 w-1/6">
-                <Plus class="mr-2" /> Make new booking
+    <Dialog v-model:open="dialogOpen">
+        <DialogTrigger as-child>
+            <Button variant="outline" class="bg-green-900 hover:bg-green-800 text-zinc-300 w-44 self-end">
+                <Plus class="mr-2 h-4 w-4" />
+                Make New Booking
             </Button>
         </DialogTrigger>
 
-        <DialogContent class="bg-zinc-950 text-zinc-300 max-w-3xl">
-            <div class="flex gap-10">
+        <DialogContent class="bg-zinc-950 text-zinc-300 max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+                <DialogTitle class="text-2xl font-bold text-zinc-100">
+                    Create New Booking
+                </DialogTitle>
+            </DialogHeader>
 
-                <Stepper v-model="stepIndex" orientation="vertical" class="flex flex-col gap-10">
-                    <StepperItem v-for="step in steps" :key="step.step" :step="step.step"
-                        class="relative flex items-center gap-4">
-                        <StepperSeparator v-if="step.step !== steps.length"
-                            class="absolute left-4 top-10 h-full w-0.5 bg-zinc-800" />
+            <div class="flex gap-8 mt-6">
+                <div class="w-48 flex-shrink-0">
+                    <Stepper v-model="stepIndex" orientation="vertical" class="flex flex-col gap-8">
+                        <StepperItem v-for="step in steps" :key="step.step" :step="step.step"
+                            class="relative flex items-start gap-4">
+                            <StepperSeparator v-if="step.step !== steps.length"
+                                class="absolute left-5 top-12 h-full w-0.5 bg-zinc-800" />
 
-                        <StepperTrigger as-child>
-                            <Button size="icon" class="rounded-full z-10">
-                                {{ step.step }}
-                            </Button>
-                        </StepperTrigger>
+                            <StepperTrigger as-child>
+                                <Button size="icon" variant="outline" :class="[
+                                    'rounded-full z-10 h-10 w-10',
+                                    stepIndex === step.step
+                                        ? 'bg-green-900 border-green-700 text-white'
+                                        : 'bg-zinc-900 border-zinc-700'
+                                ]">
+                                    {{ step.step }}
+                                </Button>
+                            </StepperTrigger>
 
-                        <StepperTitle>{{ step.title }}</StepperTitle>
-                    </StepperItem>
-                </Stepper>
+                            <div class="flex flex-col">
+                                <StepperTitle :class="[
+                                    'text-sm font-medium',
+                                    stepIndex === step.step ? 'text-zinc-100' : 'text-zinc-500'
+                                ]">
+                                    {{ step.title }}
+                                </StepperTitle>
+                                <p class="text-xs text-zinc-600 mt-0.5">
+                                    {{ step.description }}
+                                </p>
+                            </div>
+                        </StepperItem>
+                    </Stepper>
+                </div>
 
                 <div class="flex-1">
-
-                    <div v-if="successMessage" class="mb-4 p-3 bg-green-900/20 border border-green-700 rounded-lg">
-                        <p class="text-green-400 text-sm">✓ {{ successMessage }}</p>
+                    <div v-if="successMessage" class="mb-6 p-4 bg-green-900/20 border border-green-700 rounded-lg">
+                        <p class="text-green-400 flex items-center gap-2">
+                            <span class="text-xl">✓</span>
+                            <span>{{ successMessage }}</span>
+                        </p>
                     </div>
 
-                    <Form v-slot="{ handleSubmit, setFieldValue }" keep-values>
-                        <form @submit.prevent="handleSubmit(onSubmit)" class="space-y-6 pt-10">
+                    <div v-if="error.general" class="mb-6 p-4 bg-red-900/20 border border-red-700 rounded-lg">
+                        <p class="text-red-400 flex items-center gap-2">
+                            <span class="text-xl">⚠</span>
+                            <span>{{ error.general[0] }}</span>
+                        </p>
+                    </div>
 
-                            <div v-if="stepIndex === 1" class="space-y-4">
+                    <Form v-slot="{ handleSubmit, setFieldValue, values }" keep-values>
+                        <form @submit.prevent="handleSubmit(submitBooking)" class="space-y-6">
 
-                                <FormField name="email" v-slot="{ componentField, value }">
-                                    <FormItem>
-                                        <FormLabel>Email</FormLabel>
+                            <Step1Identity v-if="stepIndex === 1" :email-status="emailStatus" :found-user="foundUser"
+                                :checking-email="checkingEmail" :get-error="getError"
+                                @check-email="(email) => checkEmail(email, setFieldValue)" />
 
-                                        <div class="flex gap-2">
-                                            <FormControl class="flex-1">
-                                                <Input v-bind="componentField" placeholder="youremail@example.com"
-                                                    :class="getError('email') ? 'border-red-500' : ''" />
-                                            </FormControl>
+                            <Step2Room v-if="stepIndex === 2" :values="values" :get-error="getError"
+                                :clear-error="clearError" @update-field="setFieldValue" />
 
-                                            <Button type="button" variant="outline" :disabled="checkingEmail"
-                                                @click="checkEmail(value, setFieldValue)" class="bg-zinc-900">
-                                                <span v-if="checkingEmail">Checking...</span>
-                                                <span v-else>Search</span>
-                                            </Button>
-                                        </div>
+                            <Step3Finalize v-if="stepIndex === 3" :values="values" :found-user="foundUser"
+                                :get-error="getError" />
 
-                                        <p v-if="emailStatus === 'found'" class="text-sm text-green-500 mt-1">
-                                            ✅ User found: {{ foundUser.name }}
-                                        </p>
-
-                                        <p v-if="emailStatus === 'not_found'" class="text-sm text-yellow-400 mt-1">
-                                            ⚠ Email not registered. Will create as guest.
-                                        </p>
-
-                                        <p v-if="getError('email')" class="text-sm text-red-500 mt-1">
-                                            {{ getError('email') }}
-                                        </p>
-
-                                        <FormMessage />
-                                    </FormItem>
-                                </FormField>
-
-                                <FormField name="name" v-slot="{ componentField }">
-                                    <FormItem>
-                                        <FormLabel>Full Name</FormLabel>
-                                        <FormControl>
-                                            <Input v-bind="componentField" placeholder="Your name"
-                                                :class="getError('user_id') ? 'border-red-500' : ''" />
-                                        </FormControl>
-                                        <p v-if="getError('user_id')" class="text-sm text-red-500 mt-1">
-                                            {{ getError('user_id') }}
-                                        </p>
-                                        <FormMessage />
-                                    </FormItem>
-                                </FormField>
-
-                                <FormField name="phone_number" v-slot="{ componentField }">
-                                    <FormItem>
-                                        <FormLabel>Phone Number</FormLabel>
-                                        <FormControl>
-                                            <Input v-bind="componentField" placeholder="+60 12-345 6789"
-                                                :class="getError('phone_number') ? 'border-red-500' : ''" />
-                                        </FormControl>
-                                        <p v-if="getError('phone_number')" class="text-sm text-red-500 mt-1">
-                                            {{ getError('phone_number') }}
-                                        </p>
-                                        <FormMessage />
-                                    </FormItem>
-                                </FormField>
-                            </div>
-
-                            <div v-if="stepIndex === 2" class="space-y-4">
-                                <FormField name="check_in_date" v-slot="{ value, setValue }">
-                                    <FormItem>
-                                        <FormLabel>Check-in Date</FormLabel>
-
-                                        <Popover>
-                                            <PopoverTrigger as-child>
-                                                <Button variant="outline" :class="cn(
-                                                    'w-full justify-start text-left font-normal bg-zinc-900 ',
-                                                    !value && 'text-muted-foreground',
-                                                    getError('check_in_date') && 'border-red-500'
-                                                )">
-                                                    <CalendarIcon class="mr-2 h-4 w-4" />
-                                                    {{
-                                                        value
-                                                            ? df.format(value.toDate(getLocalTimeZone()))
-                                                            : 'Pick a date'
-                                                    }}
-                                                </Button>
-                                            </PopoverTrigger>
-
-                                            <PopoverContent class="p-0">
-                                                <Calendar :model-value="value" :default-placeholder="defaultPlaceholder"
-                                                    @update:model-value="setValue" initial-focus
-                                                    :isDateUnavailable="isDateInPast" />
-                                            </PopoverContent>
-                                        </Popover>
-
-                                        <p v-if="getError('check_in_date')" class="text-sm text-red-500 mt-1">
-                                            {{ getError('check_in_date') }}
-                                        </p>
-                                        <FormMessage />
-                                    </FormItem>
-                                </FormField>
-
-
-                                <FormField name="check_out_date" v-slot="{ value, setValue }">
-                                    <FormItem>
-                                        <FormLabel>Check-out Date</FormLabel>
-
-                                        <Popover>
-                                            <PopoverTrigger as-child>
-                                                <Button variant="outline" :class="cn(
-                                                    'w-full justify-start text-left font-normal bg-zinc-900',
-                                                    !value && 'text-muted-foreground',
-                                                    getError('check_out_date') && 'border-red-500'
-                                                )">
-                                                    <CalendarIcon class="mr-2 h-4 w-4" />
-                                                    {{
-                                                        value
-                                                            ? df.format(value.toDate(getLocalTimeZone()))
-                                                            : 'Pick a date'
-                                                    }}
-                                                </Button>
-                                            </PopoverTrigger>
-
-                                            <PopoverContent class="p-0">
-                                                <Calendar :model-value="value" :default-placeholder="defaultPlaceholder"
-                                                    @update:model-value="setValue" initial-focus />
-                                            </PopoverContent>
-                                        </Popover>
-
-                                        <p v-if="getError('check_out_date')" class="text-sm text-red-500 mt-1">
-                                            {{ getError('check_out_date') }}
-                                        </p>
-                                        <FormMessage />
-                                    </FormItem>
-                                </FormField>
-
-                                <FormField name="room_id" v-slot="{ componentField }">
-                                    <FormItem>
-                                        <FormLabel>Room Number</FormLabel>
-                                        <FormControl>
-                                            <Input v-bind="componentField" placeholder="101"
-                                                :class="getError('room_id') ? 'border-red-500' : ''" />
-                                        </FormControl>
-                                        <p v-if="getError('room_id')" class="text-sm text-red-500 mt-1">
-                                            {{ getError('room_id') }}
-                                        </p>
-                                        <FormMessage />
-                                    </FormItem>
-                                </FormField>
-
-                            </div>
-
-                            <div v-if="stepIndex === 3">
-                                <FormField name="notes" v-slot="{ componentField }">
-                                    <FormItem>
-                                        <FormLabel>Special Requests</FormLabel>
-                                        <FormControl>
-                                            <Input v-bind="componentField" placeholder="Anything else?" />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                </FormField>
-                            </div>
-
-                            <div class="flex justify-between pt-6">
-                                <Button type="button" :disabled="stepIndex === 1 || isSubmitting" class="bg-zinc-900"
-                                    @click="stepIndex--">
+                            <div class="flex justify-between pt-6 border-t border-zinc-800">
+                                <Button type="button" variant="outline" :disabled="isFirstStep || isSubmitting"
+                                    class="bg-zinc-900 border-zinc-700 hover:bg-zinc-800" @click="goToPreviousStep">
                                     Back
                                 </Button>
 
-                                <Button v-if="stepIndex < steps.length" type="button" :disabled="isSubmitting"
-                                    @click="stepIndex++">
-                                    Next
+                                <Button v-if="!isLastStep" type="button"
+                                    :disabled="isSubmitting || !canProceedToNextStep"
+                                    class="bg-green-900 hover:bg-green-800" @click="goToNextStep">
+                                    Next Step
                                 </Button>
 
-                                <Button v-else type="submit" :disabled="isSubmitting">
+                                <Button v-else type="submit" :disabled="isSubmitting"
+                                    class="bg-green-900 hover:bg-green-800">
                                     <span v-if="isSubmitting">Submitting...</span>
-                                    <span v-else>Submit</span>
+                                    <span v-else>Create Booking</span>
                                 </Button>
                             </div>
 

@@ -25,6 +25,8 @@ class UpdateRequest extends FormRequest
             'room_id' => 'required|exists:rooms,id',
             'check_in_date' => 'required|date|after_or_equal:today',
             'check_out_date' => 'required|date|after:check_in_date',
+            'occupancy' => 'required|integer|min:1',
+            'status' => 'nullable|in:pending,confirmed,checked_in,checked_out,cancelled',
         ];
     }
 }

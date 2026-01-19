@@ -35,18 +35,13 @@ const router = useRouter()
 const items = [
     {
         title: 'Dashboard',
-        url: 'dashboard',
+        url: '/admin/dashboard',
         icon: Home,
     },
     {
         title: 'User',
-        url: 'user',
+        url: '/admin/user',
         icon: Users,
-    },
-    {
-        title: 'Roles',
-        url: '#',
-        icon: KeySquare,
     },
     {
         title: 'Staff',
@@ -67,22 +62,13 @@ const items = [
     },
     {
         title: 'Bookings Management',
-        url: 'bookings',
+        url: '/admin/bookings',
         icon: Form,
     },
     {
-        title: 'Company',
-        url: '#',
-        icon: Building2,
-    },
-    {
-        title: 'Inbox',
-        url: '#',
-        icon: Inbox,
-    },
-    {
-        title: 'Settings',
-        url: '#', icon: Settings,
+        title: 'Room Management',
+        url: '/admin/bookings',
+        icon: Form,
     },
 ]
 </script>

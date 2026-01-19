@@ -29,7 +29,6 @@ class DatabaseSeeder extends Seeder
             RoomMediaSeeder::class,
             BookingSeeder::class,
             AmenitySeeder::class,
-            PaymentSeeder::class,
             AmenityRoomTypeSeeder::class,
             RoleSeeder::class,
             UserRolesSeeder::class,

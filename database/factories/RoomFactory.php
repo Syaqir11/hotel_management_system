@@ -22,7 +22,7 @@ class RoomFactory extends Factory
         $roomType = Room_type::inRandomOrder()->first();
 
         // Determine max_occupancy based on room type name
-        $maxOccupancy = match($roomType->name) {
+        $maxOccupancy = match ($roomType->name) {
             'Single' => fake()->numberBetween(1, 2),
             'Double' => fake()->numberBetween(2, 4),
             'Suite' => fake()->numberBetween(6, 10),
