@@ -247,4 +247,75 @@ class BookingController extends Controller
             'Booking deleted successfully',
         );
     }
+
+    public function cancelBooking(string $id)
+    {
+        try {
+            DB::transaction(function () use ($id) {
+                $booking = Booking::findOrFail($id);
+                $booking->status = BookingStatus::CANCELLED->value;
+                $booking->save();
+
+                return ApiResponse::success(
+                    'Booking canceled successfully',
+                );
+            });
+        } catch (\Throwable $e) {
+            return ApiResponse::error(
+                'Failed to cancel the booking',
+            );
+        }
+    }
+
+    public function checkIn(string $id, Request $request)
+    {
+        $booking = Booking::findOrFail($id);
+
+        $query = $request->query('check_in');
+
+        if ($booking->check_in_date < $query) {
+            return ApiResponse::error(
+                'Please checkin in the correct time'
+            );
+        }
+
+        try {
+            DB::transaction(function () use ($booking) {
+                $booking->status = BookingStatus::ONGOING->value;
+                $booking->save();
+
+                return ApiResponse::success(
+                    'Booking status changed to ongoing successfully'
+                );
+            });
+        } catch (\Throwable) {
+            return ApiResponse::error(
+                'Something wrong when changing the status'
+            );
+        }
+    }
+
+    public function detail(){
+        return view('customer.booking.detail');
+    }
+
+    public function checkOut(string $id)
+    {
+        try {
+            DB::transaction(function () use ($id) {
+                $booking = Booking::findOrFail($id);
+                $booking->status = BookingStatus::COMPLETED->value;
+                $booking->save();
+
+                return ApiResponse::success(
+                    'Booking status changed to complete succesfully'
+                );
+            });
+        } catch (\Throwable) {
+            return ApiResponse::error(
+                'Something wrong when changin the status'
+            );
+        }
+    }
+
 }
