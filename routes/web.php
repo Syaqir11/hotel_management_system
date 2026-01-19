@@ -31,6 +31,7 @@ Route::prefix('booking')->name('booking.')->middleware('auth')->group(function (
     Route::get('/history', [BookingController::class,'history'])->name('history');
     Route::post('/store', [BookingController::class,'store'])->name('store');
     Route::get('/list', [BookingController::class,'list'])->name('list');
+    Route::get('/detail/{id}', [BookingController::class,'detail'])->name('detail');
 });
 
 Route::prefix('payment')->name('payment.')->middleware('auth')->group(function () {

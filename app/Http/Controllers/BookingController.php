@@ -259,6 +259,10 @@ class BookingController extends Controller
         }
     }
 
+    public function detail(){
+        return view('customer.booking.detail');
+    }
+
     public function checkOut(string $id)
     {
         try {

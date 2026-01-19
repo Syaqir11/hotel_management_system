@@ -102,6 +102,11 @@
                             <!-- Actions -->
                             <div class="flex gap-3 mt-6">
                                 
+                                <form action="{{ route('booking.detail') }}" method="GET">
+                                    @csrf
+                                    <button class="px-4 py-2 rounded-lg border border-blue-500 text-blue-500 text-sm font-medium hover:bg-blue-50 transition">Details</button>
+                                <form />
+
                                 ${booking.status?.toLowerCase() !== 'cancelled' ? 
                                     '<button class="px-4 py-2 rounded-lg border border-red-500 text-red-500 text-sm font-medium hover:bg-red-50 transition">Cancel</button>' : ''
                                 }
