@@ -13,7 +13,7 @@
 
         <!-- Pagination container -->
         <div id="pagination" class="mt-8 flex justify-center items-center space-x-4 hidden">
-            <!-- Will be populated by JavaScript -->
+            
         </div>
     </div>
 
@@ -102,13 +102,14 @@
                             <!-- Actions -->
                             <div class="flex gap-3 mt-6">
                                 
-                                <form action="{{ route('booking.detail') }}" method="GET">
-                                    @csrf
-                                    <button class="px-4 py-2 rounded-lg border border-blue-500 text-blue-500 text-sm font-medium hover:bg-blue-50 transition">Details</button>
-                                <form />
+                                <a href="/booking/detail/${booking.id}"
+                                class="px-4 py-2 rounded-lg border border-blue-500 text-blue-500 text-sm font-medium hover:bg-blue-50 transition">
+                                Details
+                                </a>
 
                                 ${booking.status?.toLowerCase() !== 'cancelled' ? 
-                                    '<button class="px-4 py-2 rounded-lg border border-red-500 text-red-500 text-sm font-medium hover:bg-red-50 transition">Cancel</button>' : ''
+                                    '<button class="px-4 py-2 rounded-lg border border-red-500 text-red-500 text-sm font-medium hover:bg-red-50 transition">Cancel</button>' 
+                                    : ''
                                 }
                             </div>
                         `;
