@@ -22,7 +22,7 @@
                     </div>
                     <div class="text-right">
                         <p class="text-sm opacity-90">Reference</p>
-                        <p class="font-bold text-lg">#BK-2024-78945</p>
+                        <p class="font-bold text-lg">{{ $booking->id }}</p>
                     </div>
                 </div>
             </div>
@@ -39,11 +39,12 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="space-y-2">
                             <p class="text-sm text-gray-500">Room Type</p>
-                            <p class="font-semibold text-gray-800">Deluxe Ocean View King</p>
+                            <p class="font-semibold text-gray-800">{{ $booking->room->room_type->name }}</p>
                         </div>
                         <div class="space-y-2">
                             <p class="text-sm text-gray-500">Duration</p>
-                            <p class="font-semibold text-gray-800">3 Nights • 2 Adults, 1 Child</p>
+                            <p class="font-semibold text-gray-800">{{ \Carbon\Carbon::parse($booking->check_in_date)
+        ->diffInDays(\Carbon\Carbon::parse($booking->check_out_date)) }} days • {{ $booking->room->max_occupancy }} people</p>
                         </div>
                     </div>
                 </div>
@@ -67,7 +68,7 @@
                                     </svg>
                                     Guest Name
                                 </span>
-                                <span class="font-semibold text-gray-800">John Doe</span>
+                                <span class="font-semibold text-gray-800">{{ $booking->user->name }}</span>
                             </div>
                             
                             <div class="flex justify-between items-center py-3 border-b border-gray-200">
@@ -78,7 +79,7 @@
                                     </svg>
                                     Email
                                 </span>
-                                <span class="font-semibold text-gray-800">john.doe@example.com</span>
+                                <span class="font-semibold text-gray-800">{{ $booking->user->email }}</span>
                             </div>
                             
                             <div class="flex justify-between items-center py-3 border-b border-gray-200">
@@ -88,7 +89,7 @@
                                     </svg>
                                     Phone
                                 </span>
-                                <span class="font-semibold text-gray-800">+1 (234) 567-8900</span>
+                                <span class="font-semibold text-gray-800">{{ $booking->user->phone_number }}</span>
                             </div>
                             
                             <div class="flex justify-between items-center py-3 border-b border-gray-200">
@@ -98,7 +99,7 @@
                                     </svg>
                                     Booked On
                                 </span>
-                                <span class="font-semibold text-gray-800">Jan 15, 2024</span>
+                                <span class="font-semibold text-gray-800">{{ $booking->created_at }}</span>
                             </div>
                         </div>
                     </div>
@@ -122,8 +123,8 @@
                                 </span>
                                 <span class="font-semibold text-gray-800">
                                     <div class="text-right">
-                                        <div>Feb 15, 2024</div>
-                                        <div class="text-sm text-gray-500">3:00 PM</div>
+                                        <div>{{ $booking->check_in_date }}</div>
+                                        <div class="text-sm text-gray-500">{{ $booking->created_at }}</div>
                                     </div>
                                 </span>
                             </div>
@@ -137,8 +138,8 @@
                                 </span>
                                 <span class="font-semibold text-gray-800">
                                     <div class="text-right">
-                                        <div>Feb 18, 2024</div>
-                                        <div class="text-sm text-gray-500">11:00 AM</div>
+                                        <div>{{ $booking->check_out_date }}</div>
+                                        <div class="text-sm text-gray-500">{{ $booking->created_at }}</div>
                                     </div>
                                 </span>
                             </div>
@@ -150,7 +151,8 @@
                                     </svg>
                                     Nights
                                 </span>
-                                <span class="font-semibold text-gray-800">3 Nights</span>
+                                <span class="font-semibold text-gray-800"> {{ \Carbon\Carbon::parse($booking->check_in_date)
+        ->diffInDays(\Carbon\Carbon::parse($booking->check_out_date)) }}</span>
                             </div>
                             
                             <div class="flex justify-between items-center py-3">
@@ -160,7 +162,7 @@
                                     </svg>
                                     Guests
                                 </span>
-                                <span class="font-semibold text-gray-800">2 Adults, 1 Child</span>
+                                <span class="font-semibold text-gray-800">{{ $booking->room->max_occupancy }} people</span>
                             </div>
                         </div>
                     </div>
@@ -178,20 +180,20 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <div class="bg-white p-4 rounded-lg shadow-sm">
                             <p class="text-sm text-gray-500 mb-1">Payment ID</p>
-                            <p class="font-bold text-gray-800">#PAY-789012</p>
+                            <p class="font-bold text-gray-800">{{ $booking->payment->id }}</p>
                         </div>
                         
                         <div class="bg-white p-4 rounded-lg shadow-sm">
                             <p class="text-sm text-gray-500 mb-1">Payment Method</p>
                             <div class="flex items-center">
                                 <div class="w-8 h-6 bg-blue-600 rounded mr-2"></div>
-                                <p class="font-bold text-gray-800">Visa **** 1234</p>
+                                <p class="font-bold text-gray-800">{{ $booking->payment->payment_method }}</p>
                             </div>
                         </div>
                         
                         <div class="bg-white p-4 rounded-lg shadow-sm">
                             <p class="text-sm text-gray-500 mb-1">Amount Paid</p>
-                            <p class="text-2xl font-bold text-emerald-600">RM 530.00</p>
+                            <p class="text-2xl font-bold text-emerald-600">RM {{ $booking->payment->amount }}</p>
                         </div>
                     </div>
                 </div>

@@ -295,8 +295,9 @@ class BookingController extends Controller
         }
     }
 
-    public function detail(){
-        return view('customer.booking.detail');
+    public function detail(Booking $booking){
+        abort_if($booking->user_id !== Auth::user()->id, 404);
+        return view('customer.booking.detail',compact('booking'));
     }
 
     public function checkOut(string $id)
