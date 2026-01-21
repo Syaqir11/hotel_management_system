@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use App\Helpers\ApiResponse;
-use App\Http\Requests\Role\UpdateRequest;
+use App\Http\Requests\User\UpdateRequest;
 use App\Http\Requests\User\StoreRequest;
 use Illuminate\Support\Facades\DB;
 
@@ -39,14 +39,36 @@ class UserController extends Controller
         //
     }
 
-    public function list()
+    public function list(Request $request)
     {
-        $user = User::all();
+        try {
+            $query = $request->query('query');
+            $filter = $request->query('filter');
 
-        return ApiResponse::success(
-            'Fetch users successfully',
-            $user,
-        );
+            $users = User::query()
+                ->when($query, function ($q) use ($query) {
+                    $q->where(function ($qq) use ($query) {
+                        $qq->where('name', 'like', "%{$query}%")
+                            ->orWhere('email', 'like', "%{$query}%");
+                    });
+                })
+                ->when($filter === 'staff_admin', function ($f) {
+                    $f->whereHas('roles', function ($r) {
+                        $r->whereIn('name', ['staff','admin']);
+                    });
+                })
+                ->orderBy('created_at', 'desc')
+                ->paginate(10);
+
+            return ApiResponse::success(
+                'Fetch users successfully',
+                $users,
+            );
+        } catch (\Throwable $e) {
+            return ApiResponse::error(
+                'Failed to fetch users'
+            );
+        }
     }
 
     /**
@@ -86,9 +108,9 @@ class UserController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
-        $user = User::with('roles')->find($id);
+        $user = User::with('roles', 'booking')->findOrFail($id);
 
         return ApiResponse::success(
             "Fetch user successful",

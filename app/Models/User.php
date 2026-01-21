@@ -37,7 +37,12 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
+    protected $appends = ['role_names'];
 
+    public function getRoleNamesAttribute()
+    {
+        return $this->roles->pluck('role_title');
+    }
     /**
      * Get the attributes that should be cast.
      *

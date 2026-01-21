@@ -183,7 +183,7 @@ onMounted(async () => {
                     <div class="flex items-center justify-between">
                         <h2 class="text-lg font-semibold text-white">Booking Summary</h2>
                         <span class="rounded-md bg-zinc-800 px-3 py-1 text-xs font-semibold text-zinc-300">
-                            {{ booking.booking.id }}
+                            BOOK #{{ booking.booking.id }}
                         </span>
                     </div>
 
