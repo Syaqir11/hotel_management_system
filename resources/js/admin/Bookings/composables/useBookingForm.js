@@ -81,7 +81,7 @@ export function useBookingForm(stepIndex) {
                 occupancy: values.occupancy || 1,
                 notes: values.notes || '',
             }
-
+            console.log(payload)
             const data = await bookingApi.createBooking(payload)
 
             if (data.success) {

@@ -15,7 +15,7 @@ class Payment extends Model
         'amount_paid',
         'change',
         'reference_number',
-        'staff_name',
+        'staff_id',
         'status',
     ];
 
@@ -32,5 +32,9 @@ class Payment extends Model
     public function booking()
     {
         return $this->belongsTo(Booking::class);
+    }
+    public function staff()
+    {
+        return $this->belongsTo(User::class, 'staff_id');
     }
 }

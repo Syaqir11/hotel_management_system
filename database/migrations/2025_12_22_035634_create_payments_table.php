@@ -9,13 +9,15 @@ return new class extends Migration {
     {
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('booking_id')->constrained()->onDelete('cascade');
-            $table->string('payment_method'); // Cash, Credit Card, QR DuitNow
+            $table->unsignedBigInteger('booking_id');
+            $table->unsignedBigInteger('staff_id');
+            $table->string('payment_method');
             $table->decimal('amount_paid', 10, 2);
             $table->decimal('change', 10, 2)->default(0);
             $table->string('reference_number')->nullable();
-            $table->string('staff_name');
             $table->enum('status', ['pending', 'completed', 'failed'])->default('completed');
+            $table->foreign('booking_id')->references('id')->on('bookings')->onDelete('cascade');
+            $table->foreign('staff_id')->references('id')->on('users')->onDelete('cascade');
             $table->timestamps();
         });
 

@@ -40,18 +40,6 @@ Route::prefix('payment')->name('payment.')->middleware('auth')->group(function (
     Route::post('/store', [PaymentController::class, 'store'])->name('store');
 });
 
-Route::middleware(['auth',AdminMiddleware::class])
-    ->prefix('/admin')
-    ->name('admin.')
-    ->group(function () {
-        Route::get('/', fn() => view('admin.dashboard'))->name('dashboard');
-        Route::get('/profile', fn() => view('admin.profile'))->name('profile');
-        Route::get('/form-basic', fn() => view('admin.form-basic'))->name('form');
-        Route::get('/table-basic', fn() => view('admin.table-basic'))->name('table-basic');
-        Route::get('/icons', fn() => view('admin.icons'))->name('icons');
-        Route::get('/blank', fn() => view('admin.blank'))->name('blank');
-    });
-
 Route::get('/error', fn() => view('error.404'))->name('error.404');
 
 require __DIR__ . '/Api/Role/web.php';

@@ -23,7 +23,6 @@ export function useBookingDetails() {
     const bookingData = computed(() => booking.value?.booking || null)
     const status = computed(() => bookingData.value?.status || '')
 
-    // ✅ user OR guest
     const customer = computed(() => bookingData.value?.user || bookingData.value?.guest || null)
 
     const isCheckedInOrLater = computed(() => {

@@ -61,14 +61,12 @@ class PaymentController extends Controller
                 'Payment created successfully',
                 $payment
             );
-
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
                 'success' => false,
                 'message' => 'Validation failed',
                 'errors' => $e->errors(),
             ], 422);
-
         } catch (\Throwable $e) {
             \Log::error('Payment creation failed: ' . $e->getMessage());
 
@@ -80,24 +78,14 @@ class PaymentController extends Controller
     }
     public function processPayment(Request $request, $bookingId)
     {
-        // Log incoming request for debugging
-        Log::info('Payment request received', [
-            'booking_id' => $bookingId,
-            'request_data' => $request->all(),
-        ]);
-
         $validated = $request->validate([
             'payment_method' => 'required|string|in:Cash,Credit Card,QR DuitNow',
             'amount_paid' => 'required|numeric|min:0',
             'change' => 'nullable|numeric|min:0',
             'reference_number' => 'nullable|string',
         ]);
-
-        Log::info('Validated data', $validated);
-
         $booking = Booking::with('room', 'user')->findOrFail($bookingId);
 
-        // Check if already paid
         if ($booking->payment_status === 'paid') {
             return response()->json([
                 'message' => 'Booking is already paid',
@@ -105,7 +93,6 @@ class PaymentController extends Controller
             ], 400);
         }
 
-        // Validate amount (allow exact amount or more for cash)
         if ($validated['amount_paid'] < $booking->total_price) {
             return response()->json([
                 'message' => 'Amount paid is less than total price',
@@ -116,18 +103,15 @@ class PaymentController extends Controller
 
         DB::beginTransaction();
         try {
-            // Prepare payment data
             $paymentData = [
                 'booking_id' => $booking->id,
                 'payment_method' => $validated['payment_method'],
                 'amount_paid' => $validated['amount_paid'],
                 'change' => $validated['change'] ?? 0,
                 'reference_number' => $validated['reference_number'] ?? null,
-                'staff_name' => auth()->user()->name ?? 'Admin Staff',
+                'staff_id' => auth()->user()->id,
                 'status' => 'completed',
             ];
-
-            Log::info('Creating payment with data', $paymentData);
 
             // Create payment record
             $payment = Payment::create($paymentData);
@@ -140,26 +124,31 @@ class PaymentController extends Controller
 
             DB::commit();
 
-            Log::info('Payment created successfully', ['payment_id' => $payment->id]);
-
             return response()->json([
                 'message' => 'Payment processed successfully',
                 'payment' => $payment,
                 'booking' => $booking->fresh(['payment', 'room', 'user']),
             ], 200);
-
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Payment processing failed', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
-
             return response()->json([
                 'message' => 'Payment processing failed',
                 'error' => $e->getMessage(),
             ], 500);
         }
+    }
+    public function getStaffHandlePaymentHistory(string $id)
+    {
+        $payment = Payment::where('staff_id', $id)->orderBy('created_at', 'desc')->get();
+
+        return ApiResponse::success(
+            'Fetch payment history succesfully',
+            $payment
+        );
     }
 
     /**

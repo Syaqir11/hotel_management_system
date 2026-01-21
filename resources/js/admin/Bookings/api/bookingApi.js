@@ -1,7 +1,3 @@
-/**
- * Booking API Service
- * Handles all booking-related API calls
- */
 const BASE_URL = '/admin/booking_management'
 
 const getCsrfToken = () =>

@@ -2,12 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Room;
 use App\Models\Booking;
 use App\Models\Guest;
 use App\Models\User;
-use App\Enums\BookingStatus;
-use Carbon\Traits\ToStringFormat;
 use App\Helpers\ApiResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,8 +12,6 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\Booking\StoreRequest;
 use App\Http\Requests\Booking\UpdateRequest;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Log;
-use SebastianBergmann\CodeCoverage\Report\Xml\Totals;
 
 class BookingController extends Controller
 {

@@ -6,6 +6,8 @@ use App\Models\Booking;
 use App\Models\Room;
 use Illuminate\Http\Request;
 use App\Helpers\ApiResponse;
+use Illuminate\Support\Facades\DB;
+use App\Enums\RoomStatus;
 
 class RoomController extends Controller
 {
@@ -37,6 +39,34 @@ class RoomController extends Controller
 
         $rooms = $query->get();
         return view('customer.room.lists', compact('rooms'));
+    }
+    public function list(Request $request)
+    {
+        try {
+            $query = $request->query('query');
+            $rooms = room::query()
+                ->with('room_type')
+                ->when($query, function ($q) use ($query) {
+                    $q->where(function ($qq) use ($query) {
+                        $qq->where('id', 'like', "%{$query}%")
+                            ->orWhere('status', 'like', "%{$query}%")
+                            ->orWhereHas('room_type', function ($rt) use ($query) {
+                                $rt->where('name', 'like', "%{$query}%");
+                            });
+                    });
+                })
+                ->orderBy('created_at', 'desc')
+                ->paginate(10);
+
+            return ApiResponse::success(
+                'Fetch rooms successfully',
+                $rooms,
+            );
+        } catch (\Throwable $e) {
+            return ApiResponse::error(
+                'Failed to fetch rooms'
+            );
+        }
     }
 
     public function checkAvailableRooms(Request $request)
@@ -102,14 +132,47 @@ class RoomController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request) {}
 
+    public function store(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'room_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg',
+                'room_types_id' => 'required|integer|exists:room_types,id',
+                'price_per_night' => 'required|numeric|min:0',
+                'max_occupancy' => 'nullable|integer|min:1',
+            ]);
+
+            $room = DB::transaction(function () use ($validated) {
+                return Room::create([
+                    'room_types_id'   => $validated['room_types_id'],
+                    'price_per_night' => $validated['price_per_night'],
+                    'max_occupancy'   => $validated['max_occupancy'],
+                    'status' => RoomStatus::AVAILABLE->value,
+                ]);
+            });
+
+            return ApiResponse::success('Create room successfully', $room);
+        } catch (\Throwable $e) {
+            return ApiResponse::error($e->getMessage());
+        }
+    }
     /**
      * Display the specified resource.
      */
     public function show(Room $rooms)
     {
         return redirect()->route('booking.create', ['room_id' => $rooms]);
+    }
+
+    public function showRoom(string $id)
+    {
+        $room = Room::with('room_type', 'bookings')->findOrFail($id);
+
+        return ApiResponse::success(
+            'Fetch room succesfully',
+            $room
+        );
     }
 
     /**
@@ -123,16 +186,51 @@ class RoomController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Room $rooms)
+    public function update(Request $request, string $id)
     {
-        //
+        try {
+            $validated = $request->validate([
+                'room_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg',
+                'room_types_id' => 'required|integer|exists:room_types,id',
+                'price_per_night' => 'required|numeric|min:0',
+                'max_occupancy' => 'nullable|integer|min:1',
+            ]);
+
+            $updatedRoom = DB::transaction(function () use ($validated, $id) {
+                $room = Room::findOrFail($id);
+                $room->update([
+                    'room_types_id'   => $validated['room_types_id'],
+                    'price_per_night' => $validated['price_per_night'],
+                    'max_occupancy'   => $validated['max_occupancy'],
+                    'status' => RoomStatus::AVAILABLE->value,
+                ]);
+                return $room;
+            });
+
+            return ApiResponse::success('Update room successfully', $updatedRoom);
+        } catch (\Throwable $e) {
+            return ApiResponse::error($e->getMessage());
+        }
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Room $rooms)
+    public function destroy(string $id)
     {
-        //
+
+        try {
+            DB::transaction(function () use ($id) {
+                return Room::findOrFail($id)->delete();
+            });
+
+            return ApiResponse::success(
+                'Room deleted successfully',
+            );
+        } catch (\Throwable $e) {
+            return ApiResponse::error(
+                'Failed to delete room',
+            );
+        }
     }
 }

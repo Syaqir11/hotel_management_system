@@ -19,7 +19,7 @@ class Booking extends Model
         'check_out_date',
         'occupancy',
         'status',
-        'payment_status',  // Add this
+        'payment_status',
     ];
 
     protected $casts = [
@@ -37,7 +37,6 @@ class Booking extends Model
     {
         return $this->belongsTo(User::class);
     }
-
     public function guest()
     {
         return $this->belongsTo(Guest::class);

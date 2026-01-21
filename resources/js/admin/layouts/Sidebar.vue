@@ -50,7 +50,7 @@ const items = [
         children: [
             {
                 title: 'All Staff',
-                url: '#',
+                url: '/admin/staff',
                 icon: null,
             },
             {
@@ -67,7 +67,7 @@ const items = [
     },
     {
         title: 'Room Management',
-        url: '/admin/bookings',
+        url: '/admin/room',
         icon: Form,
     },
 ]

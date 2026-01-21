@@ -11,6 +11,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table'
+import { Badge } from '@/components/ui/badge'
 
 import AppBreadhcrumb from '../layouts/AppBreadhcrumb.vue'
 import AddBooking from './AddBooking.vue'
@@ -120,7 +121,12 @@ onMounted(() => {
                             class="border-zinc-800 hover:bg-zinc-900/50 transition-colors">
                             <TableCell class="font-medium">
                                 <div class="flex flex-col">
-                                    <span>{{ booking.user?.name || booking.guest?.name || 'N/A' }}</span>
+                                    <div class="flex gap-2">
+                                        <span>{{ booking.user?.name || booking.guest?.name || 'N/A' }}</span>
+                                        <Badge variant="secondary" class="text-xs">
+                                            {{ booking.user ? 'User' : 'Guest' }}
+                                        </Badge>
+                                    </div>
                                     <span class="text-xs text-zinc-500">
                                         {{ booking.user?.email || booking.guest?.email || '' }}
                                     </span>
