@@ -68,7 +68,10 @@
                     @csrf
                     <input type="hidden" name="user_id" value="{{ Auth::user()->id }}">
                     <input type="hidden" name="room_id" id="room_id_hidden" value="{{ old('room_id', $room_id ?? '') }}">
-
+                    <input type="hidden" name="email" value="{{ Auth::user()->email }}">
+                    <input type="hidden" name="name" value="{{ Auth::user()->name }}">
+                    <input type="hidden" name="phone_number" value="{{ Auth::user()->phone_number }}">
+                    <input type="hidden" name="occupancy" value=1>
                     <!-- Room ID Section -->
                     <div class="space-y-2">
                         <label class="text-gray-700 font-semibold flex items-center">
@@ -200,6 +203,28 @@
                                 </svg>
                                 Minimum: 1 night stay
                             </div>
+                        </div>
+                        <label for="check_out_date" class="text-gray-700 font-semibold flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            occupancy
+                        </label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                                <input 
+                                    type="integer" 
+                                    name="occupancy" 
+                                    id="occupancy" 
+                                    value="" 
+                                    required
+                                    max="{{ $room->max_occupancy }}"
+                                    class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition group-hover:border-blue-400 date-input-native"
+                                >
                         </div>
                     </div>
 
@@ -500,7 +525,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         try {
             const formData = new FormData(form);
-            
+            console.log(formData);
             const response = await fetch('{{ route("booking.store") }}', {
                 method: 'POST',
                 headers: {

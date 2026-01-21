@@ -106,7 +106,7 @@ class BookingController extends Controller
 
                 $userId = null;
                 $guestId = null;
-
+                
                 $user = User::where('email', $request->email)->first();
 
                 if ($user) {
