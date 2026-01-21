@@ -17,7 +17,7 @@ return new class extends Migration {
             $table->string('reference_number')->nullable();
             $table->enum('status', ['pending', 'completed', 'failed'])->default('completed');
             $table->foreign('booking_id')->references('id')->on('bookings')->onDelete('cascade');
-            $table->foreign('staff_id')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('staff_id')->references('id')->on('users')->onDelete('cascade')->default(null);
             $table->timestamps();
         });
 

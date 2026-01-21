@@ -48,7 +48,7 @@
                 
                 <div class="flex justify-between items-center pb-4 border-b">
                     <span class="text-gray-600">Amount Paid:</span>
-                    <span class="text-2xl font-bold text-green-600">RM {{ number_format($payment->amount, 2) }}</span>
+                    <span class="text-2xl font-bold text-green-600">RM {{ number_format($payment->amount_paid, 2) }}</span>
                 </div>
                 
                 <div class="flex justify-between items-center">

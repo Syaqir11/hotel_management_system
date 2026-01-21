@@ -44,7 +44,7 @@
                         <div class="space-y-2">
                             <p class="text-sm text-gray-500">Duration</p>
                             <p class="font-semibold text-gray-800">{{ \Carbon\Carbon::parse($booking->check_in_date)
-        ->diffInDays(\Carbon\Carbon::parse($booking->check_out_date)) }} days • {{ $booking->room->max_occupancy }} people</p>
+        ->diffInDays(\Carbon\Carbon::parse($booking->check_out_date)) }} days • {{ $booking->occupancy }} people</p>
                         </div>
                     </div>
                 </div>
@@ -162,7 +162,7 @@
                                     </svg>
                                     Guests
                                 </span>
-                                <span class="font-semibold text-gray-800">{{ $booking->room->max_occupancy }} people</span>
+                                <span class="font-semibold text-gray-800">{{ $booking->occupancy }} people</span>
                             </div>
                         </div>
                     </div>
@@ -193,7 +193,7 @@
                         
                         <div class="bg-white p-4 rounded-lg shadow-sm">
                             <p class="text-sm text-gray-500 mb-1">Amount Paid</p>
-                            <p class="text-2xl font-bold text-emerald-600">RM {{ $booking->payment->amount }}</p>
+                            <p class="text-2xl font-bold text-emerald-600">RM {{ $booking->payment->amount_paid }}</p>
                         </div>
                     </div>
                 </div>

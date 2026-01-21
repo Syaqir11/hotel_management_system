@@ -32,7 +32,7 @@ class RoomFactory extends Factory
 
         return [
             'room_types_id' => $roomType->id,
-            'status' => fake()->randomElement(['available', 'occupied']),
+            'status' => 'available',
             'price_per_night' => fake()->numberBetween(80, 500),
             'max_occupancy' => $maxOccupancy,
             'is_featured' => fake()->boolean(),

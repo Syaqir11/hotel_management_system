@@ -49,4 +49,9 @@ class Room extends Model implements HasMedia
     {
         return $this->status->color();
     }
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('room_images')
+             ->useDisk('public'); // or s3 if you want later
+    }
 }

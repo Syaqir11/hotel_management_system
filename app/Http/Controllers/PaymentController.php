@@ -49,9 +49,11 @@ class PaymentController extends Controller
             // Create payment
             $payment = Payment::create([
                 'booking_id' => $validated['booking_id'],
-                'amount' => $validated['amount'],
+                
                 'payment_method' => $validated['payment_method'],
                 'payment_status' => 'paid', // or 'paid' for demo
+                'staff_id' => Auth::user()->id,
+                'amount_paid' => $validated['amount'],
             ]);
 
             // Load payment with booking details

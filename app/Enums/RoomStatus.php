@@ -18,8 +18,8 @@ enum RoomStatus: string
     public function color()
     {
         return match ($this) {
-            self::OCCUPIED => 'bg-yellow-600 text-zinc-300',
-            self::AVAILABLE => 'bg-green-800 text-zinc-300',
+            self::OCCUPIED => 'bg-gradient-to-r from-red-500 to-pink-600',
+            self::AVAILABLE => 'bg-gradient-to-r from-emerald-500 to-green-600',
         };
     }
 }
