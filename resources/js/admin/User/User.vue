@@ -40,8 +40,16 @@ const {
 
 const deletingId = ref(null)
 
+
+const isSelf = (id) => {
+    if (window.__USER__.id === id)
+        return true
+    return false
+}
+
 const canDelete = (user) => {
-    return true
+    if (user.roles.some(role => role.name === 'user' || window.__USER__.roles.some(role => role.name === 'admin')))
+        return true
 }
 
 const handleDeleteClick = (user) => {
@@ -115,7 +123,8 @@ onMounted(() => {
                                                 Show
                                             </DropdownMenuItem>
 
-                                            <DropdownMenuItem @click="router.push(`/admin/user/${user.id}/edit`)">
+                                            <DropdownMenuItem :disabled="!canDelete(user) && !isSelf(user.id)"
+                                                @click="router.push(`/admin/user/${user.id}/edit`)">
                                                 Edit
                                             </DropdownMenuItem>
 

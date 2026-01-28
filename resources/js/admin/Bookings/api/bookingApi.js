@@ -95,9 +95,6 @@ export const bookingApi = {
         const res = await requestJson(url.toString())
         const data = unwrapData(res)
 
-        // handle both:
-        // data = [...]
-        // data = { data: [...] }
         const rooms = Array.isArray(data) ? data : data?.data || data?.rooms || []
 
         return Array.isArray(rooms) ? rooms : []

@@ -22,13 +22,9 @@ const props = defineProps({
     },
 })
 
-const {
-    user,
-    bookings,
-    loading,
-    error,
-    fetchUserDetail,
-} = useUserDetails()
+const { user, bookings, loading, error, fetchUserDetail } = useUserDetails()
+
+const authUser = computed(() => window.__USER__ ?? null)
 
 const roleText = computed(() => {
     const roles = user.value?.role_names || []
@@ -37,6 +33,20 @@ const roleText = computed(() => {
 
 const createdAt = computed(() => user.value?.created_at || '—')
 
+const isSelf = computed(() => {
+    if (!authUser.value || !user.value) return false
+    return String(authUser.value.id) === String(user.value.id)
+})
+
+const isAdmin = computed(() => {
+    return authUser.value?.roles?.some(r => r.name === 'admin') ?? false
+})
+
+const canEditUser = computed(() => {
+    if (!authUser.value || !user.value) return false
+    return isAdmin.value || isSelf.value
+})
+
 onMounted(() => {
     fetchUserDetail(props.id)
 })
@@ -44,7 +54,6 @@ onMounted(() => {
 
 <template>
     <div class="text-zinc-300">
-        <!-- Header -->
         <div class="flex justify-between items-baseline py-6">
             <div class="flex flex-col gap-2">
                 <h1 class="text-xl font-bold">User Details</h1>
@@ -53,7 +62,7 @@ onMounted(() => {
 
             <div class="flex gap-2">
                 <Button variant="outline" class="border-zinc-700 text-zinc-950 hover:bg-zinc-300"
-                    @click="router.push(`/admin/user/${id}/edit`)">
+                    :disabled="!canEditUser" @click="router.push(`/admin/user/${props.id}/edit`)">
                     Edit User
                 </Button>
 
@@ -64,7 +73,6 @@ onMounted(() => {
             </div>
         </div>
 
-        <!-- States -->
         <div v-if="loading" class="text-center py-10 text-zinc-500">
             Loading user details...
         </div>
@@ -73,9 +81,7 @@ onMounted(() => {
             <p class="text-red-400">{{ error }}</p>
         </div>
 
-        <!-- Content -->
-        <div v-else class="flex justify-between gap-4">
-            <!-- LEFT: User Details -->
+        <div v-else-if="user" class="flex justify-between gap-4">
             <div class="w-1/2">
                 <div class="p-6 border border-zinc-700 rounded-lg bg-zinc-900/40 space-y-6">
                     <div class="flex items-center justify-between">
@@ -114,7 +120,6 @@ onMounted(() => {
                 </div>
             </div>
 
-            <!-- RIGHT: Booking History -->
             <div class="w-1/2">
                 <div class="p-6 border border-zinc-700 rounded-lg bg-zinc-900/40 space-y-4">
                     <div class="flex items-center justify-between">
@@ -166,6 +171,10 @@ onMounted(() => {
                     </Table>
                 </div>
             </div>
+        </div>
+
+        <div v-else class="text-center py-10 text-zinc-500">
+            User not found.
         </div>
     </div>
 </template>

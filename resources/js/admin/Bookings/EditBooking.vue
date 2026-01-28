@@ -3,6 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import AppBreadhcrumb from '../layouts/AppBreadhcrumb.vue'
 import Button from '@/components/ui/button/Button.vue'
+import SelectAvailableRoom from './SelectAvailableRoom.vue'
 
 import { useBookingDetails } from './composables/useBookingDetails'
 import { bookingApi } from './api/bookingApi'
@@ -25,6 +26,7 @@ const formData = ref({
     occupancy: 1,
     status: '',
 })
+const selectedRoom = ref(null)
 
 const submitting = ref(false)
 const updateError = ref(null)
@@ -54,6 +56,7 @@ const loadBookingData = () => {
         occupancy: b.occupancy || 1,
         status: b.status,
     }
+    console.log(formData.value.check_out_date)
 }
 
 const fetchRooms = async () => {
@@ -73,14 +76,7 @@ const fetchRooms = async () => {
 
         availableRooms.value = rooms
 
-        // keep selected room if it is still available
-        if (formData.value.room_id) {
-            const exists = rooms.some((r) => r.id === formData.value.room_id)
-            if (!exists) {
-                formData.value.room_id = null
-                updateError.value = 'The selected room is not available for these dates/occupancy. Please select another room.'
-            }
-        }
+
     } catch (err) {
         availableRooms.value = []
         updateError.value = err.message || 'Failed to fetch available rooms'
@@ -104,9 +100,9 @@ const totalDays = computed(() => {
 })
 
 const totalPrice = computed(() => {
-    const room = availableRooms.value.find((r) => r.id === formData.value.room_id)
-    if (!room) return 0
-    return totalDays.value * Number(room.price_per_night || 0)
+    if (!selectedRoom.value)
+        return 0
+    return totalDays.value * Number(selectedRoom.value.price_per_night || 0)
 })
 
 const updateBooking = async () => {
@@ -162,7 +158,6 @@ onMounted(async () => {
 
         <div v-else-if="booking" class="w-1/2 self-center">
             <div class="bg-zinc-900/50 border border-zinc-700 rounded-lg p-6 space-y-6">
-                <!-- Guest Info -->
                 <div class="border-b border-zinc-800 pb-6 space-y-4">
                     <h2 class="text-lg font-semibold text-white">Guest Information</h2>
 
@@ -186,7 +181,6 @@ onMounted(async () => {
                     </div>
                 </div>
 
-                <!-- Editable Form -->
                 <form @submit.prevent="updateBooking" class="space-y-6">
                     <h2 class="text-lg font-semibold text-white">Booking Details</h2>
 
@@ -212,24 +206,11 @@ onMounted(async () => {
                             <span v-if="fetchingRooms" class="text-xs text-zinc-500 ml-2">(Loading...)</span>
                         </label>
 
-                        <select v-model="formData.room_id" :disabled="fetchingRooms || availableRooms.length === 0"
-                            class="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-2 text-white disabled:opacity-50"
-                            required>
-                            <option disabled :value="null">
-                                {{
-                                    fetchingRooms
-                                        ? 'Loading rooms...'
-                                        : availableRooms.length === 0
-                                            ? 'No rooms available'
-                                : 'Select room'
-                                }}
-                            </option>
+                        <SelectAvailableRoom :check-in-date="formData.check_in_date?.toString()"
+                            :check-out-date="formData.check_out_date?.toString()" :occupancy="formData.occupancy || 1"
+                            :exclude-booking-id="props.id" v-model="formData.room_id"
+                            @room-selected="(room) => { selectedRoom = room }" />
 
-                            <option v-for="room in availableRooms" :key="room.id" :value="room.id">
-                                Room {{ room.id }} – {{ room.room_type.name }} (Max: {{ room.max_occupancy }}) – ${{
-                                room.price_per_night }}/night
-                            </option>
-                        </select>
                     </div>
 
                     <div>

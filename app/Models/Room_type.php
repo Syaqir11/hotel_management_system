@@ -8,6 +8,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+
 class Room_type extends Model implements HasMedia
 {
     /** @use HasFactory<\Database\Factories\RoomTypeFactory> */
@@ -17,7 +18,7 @@ class Room_type extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('image')->singleFile();
-    } 
+    }
 
     protected $fillable = ['name','price_per_night','max_occupancy','description','star'];
 
@@ -27,17 +28,19 @@ class Room_type extends Model implements HasMedia
             ->addMediaConversion('image')
             ->fit(Fit::Contain, 300, 300)
             ->nonQueued();
-            $this->addMediaConversion('thumb')
-                ->width(368)
-                ->height(232)
-                ->performOnCollections('image'); 
+        $this->addMediaConversion('thumb')
+            ->width(368)
+            ->height(232)
+            ->performOnCollections('image');
     }
 
-    public function room(){
+    public function room()
+    {
         // rooms table uses 'room_types_id' as the foreign key
         return $this->hasMany(Room::class, 'room_types_id');
     }
-    public function amenities(){
+    public function amenities()
+    {
         // Explicitly specify pivot table and foreign keys to match migration
         return $this->belongsToMany(
             Amenity::class,
@@ -46,5 +49,4 @@ class Room_type extends Model implements HasMedia
             'amenity_id'           // foreign key on pivot pointing to amenities
         );
     }
-    
 }
