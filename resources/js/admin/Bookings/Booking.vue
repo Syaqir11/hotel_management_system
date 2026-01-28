@@ -44,13 +44,13 @@ const {
  */
 const deletingId = ref(null)
 
-const canDelete = (booking) => {
+const canDeleteEdit = (booking) => {
     const s = booking?.status
-    return s !== 'checked_in' && s !== 'checked_out'
+    return s !== 'checked_in' && s !== 'checked_out' && s !== 'cancelled'
 }
 
 const handleDeleteClick = (booking) => {
-    if (!canDelete(booking)) return
+    if (!canDeleteEdit(booking)) return
     handleDelete(booking.id)
 }
 
@@ -160,12 +160,13 @@ onMounted(() => {
                                             </DropdownMenuItem>
 
                                             <DropdownMenuItem
-                                                @click="router.push(`/admin/bookings/edit_booking/${booking.id}`)">
+                                                @click="router.push(`/admin/bookings/edit_booking/${booking.id}`)"
+                                                :disabled="!canDeleteEdit(booking)">
                                                 Edit
                                             </DropdownMenuItem>
 
                                             <DropdownMenuItem class="text-red-500 hover:text-red-300"
-                                                :disabled="!canDelete(booking) || deletingId === booking.id"
+                                                :disabled="!canDeleteEdit(booking) || deletingId === booking.id"
                                                 @click="handleDeleteClick(booking)">
                                                 {{ deletingId === booking.id ? 'Deleting...' : 'Delete' }}
                                             </DropdownMenuItem>

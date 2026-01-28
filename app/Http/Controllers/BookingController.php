@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Enums\BookingStatus;
 use App\Models\Guest;
 use App\Models\User;
 use App\Helpers\ApiResponse;
@@ -290,9 +291,10 @@ class BookingController extends Controller
         }
     }
 
-    public function detail(Booking $booking){
+    public function detail(Booking $booking)
+    {
         abort_if($booking->user_id !== Auth::user()->id, 404);
-        return view('customer.booking.detail',compact('booking'));
+        return view('customer.booking.detail', compact('booking'));
     }
 
     public function checkOut(string $id)

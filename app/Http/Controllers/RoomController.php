@@ -85,7 +85,6 @@ class RoomController extends Controller
             $excludeBookingId = $validated['exclude_booking_id'] ?? null;
 
             $availableRooms = Room::with('room_type')
-                ->select('id', 'room_types_id', 'max_occupancy', 'price_per_night')
                 ->where('max_occupancy', '>=', $occupancy)
                 ->whereDoesntHave('bookings', function ($query) use ($checkIn, $checkOut, $excludeBookingId) {
                     $query
@@ -93,12 +92,8 @@ class RoomController extends Controller
                             $q->where('id', '!=', $excludeBookingId);
                         })
                         ->where(function ($q) use ($checkIn, $checkOut) {
-                            $q->whereBetween('check_in_date', [$checkIn, $checkOut])
-                                ->orWhereBetween('check_out_date', [$checkIn, $checkOut])
-                                ->orWhere(function ($overlap) use ($checkIn, $checkOut) {
-                                    $overlap->where('check_in_date', '<=', $checkIn)
-                                        ->where('check_out_date', '>=', $checkOut);
-                                });
+                            $q->where('check_in_date', '<', $checkIn)
+                            ->where('check_out_date', '>', $checkOut);
                         })
                         ->whereIn('status', ['pending', 'confirmed']);
                 })

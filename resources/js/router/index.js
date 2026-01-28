@@ -19,6 +19,7 @@ const routes = [
         path: '/admin/dashboard',
         component: Dashboard,
         meta: {
+            requiresAuth: true,
             breadcrumbs: () => [
                 { label: 'Home', to: '/admin/dashboard' },
                 { label: 'Dashboard' },
@@ -29,6 +30,7 @@ const routes = [
         path: '/admin/user',
         component: User,
         meta: {
+            requiresAuth: true,
             breadcrumbs: () => [
                 { label: 'Home', to: '/admin/dashboard' },
                 { label: 'User' },
@@ -40,6 +42,7 @@ const routes = [
         component: ShowUser,
         props: true,
         meta: {
+            requiresAuth: true,
             breadcrumbs: (to) => [
                 { label: 'Home', to: '/admin/dashboard' },
                 { label: 'User', to: '/admin/user' },
@@ -47,11 +50,14 @@ const routes = [
             ],
         },
     },
+
     {
         path: '/admin/user/:id/edit',
         component: EditUser,
         props: true,
         meta: {
+            requiresAuth: true,
+            canEditUser: true,
             breadcrumbs: (to) => [
                 { label: 'Home', to: '/admin/dashboard' },
                 { label: 'User', to: '/admin/user' },
@@ -64,6 +70,8 @@ const routes = [
         path: '/admin/staff',
         component: Staff,
         meta: {
+            requiresAuth: true,
+            requiresAdmin: true,
             breadcrumbs: () => [
                 { label: 'Home', to: '/admin/dashboard' },
                 { label: 'Staff' },
@@ -75,6 +83,7 @@ const routes = [
         component: ShowStaff,
         props: true,
         meta: {
+            requiresAuth: true,
             breadcrumbs: (to) => [
                 { label: 'Home', to: '/admin/dashboard' },
                 { label: 'Staff', to: '/admin/staff' },
@@ -82,11 +91,14 @@ const routes = [
             ],
         },
     },
+
     {
         path: '/admin/staff/:id/edit',
         component: EditStaff,
         props: true,
         meta: {
+            requiresAuth: true,
+            canEditStaff: true,
             breadcrumbs: (to) => [
                 { label: 'Home', to: '/admin/dashboard' },
                 { label: 'Staff', to: '/admin/staff' },
@@ -100,6 +112,7 @@ const routes = [
         path: '/admin/bookings',
         component: Bookings,
         meta: {
+            requiresAuth: true,
             breadcrumbs: () => [
                 { label: 'Home', to: '/admin/dashboard' },
                 { label: 'Booking Management' },
@@ -111,6 +124,7 @@ const routes = [
         component: ShowBooking,
         props: true,
         meta: {
+            requiresAuth: true,
             breadcrumbs: (to) => [
                 { label: 'Home', to: '/admin/dashboard' },
                 { label: 'Booking Management', to: '/admin/bookings' },
@@ -123,6 +137,7 @@ const routes = [
         component: EditBooking,
         props: true,
         meta: {
+            requiresAuth: true,
             breadcrumbs: (to) => [
                 { label: 'Home', to: '/admin/dashboard' },
                 { label: 'Booking Management', to: '/admin/bookings' },
@@ -131,10 +146,12 @@ const routes = [
             ],
         },
     },
+
     {
         path: '/admin/room',
         component: Room,
         meta: {
+            requiresAuth: true,
             breadcrumbs: () => [
                 { label: 'Home', to: '/admin/dashboard' },
                 { label: 'Room' },
@@ -146,6 +163,7 @@ const routes = [
         component: ShowRoom,
         props: true,
         meta: {
+            requiresAuth: true,
             breadcrumbs: (to) => [
                 { label: 'Home', to: '/admin/dashboard' },
                 { label: 'Room', to: '/admin/room' },
@@ -158,6 +176,7 @@ const routes = [
         component: EditRoom,
         props: true,
         meta: {
+            requiresAuth: true,
             breadcrumbs: (to) => [
                 { label: 'Home', to: '/admin/dashboard' },
                 { label: 'Room', to: '/admin/room' },
@@ -168,4 +187,44 @@ const routes = [
     },
 ]
 
-export default createRouter({ history: createWebHistory(), routes })
+const router = createRouter({
+    history: createWebHistory(),
+    routes,
+})
+
+const hasRole = (u, role) => u?.roles?.some((r) => r.name === role) ?? false
+
+router.beforeEach((to) => {
+    const auth = window.__USER__ ?? null
+
+    if ((to.meta.requiresAuth || to.path.startsWith('/admin')) && !auth) {
+        return '/login'
+    }
+
+    const isAdmin = hasRole(auth, 'admin')
+    const isStaff = hasRole(auth, 'staff')
+
+    if (to.meta.requiresAdmin && !isAdmin) {
+        return '/admin/dashboard'
+    }
+
+    if (to.meta.canEditUser) {
+        if (isAdmin) return true
+        if (isStaff) return true
+        return '/admin/dashboard'
+    }
+
+    if (to.meta.canEditStaff) {
+        if (isAdmin) return true
+
+        const targetId = String(to.params.id)
+        const selfId = String(auth?.id)
+
+        if (isStaff && targetId === selfId) return true
+        return '/admin/dashboard'
+    }
+
+    return true
+})
+
+export default router

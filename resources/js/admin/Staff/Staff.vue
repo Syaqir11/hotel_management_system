@@ -40,8 +40,17 @@ const {
 
 const deletingId = ref(null)
 
-const canDelete = (staff) => {
-    return true
+
+const isSelf = (id) => {
+    if (window.__USER__.id === id)
+        return true
+    return false
+}
+const canDelete = () => {
+    if (window.__USER__.roles.some(role => role.name === 'admin')) {
+        return true
+    }
+    return false
 }
 
 const handleDeleteClick = (staff) => {
@@ -115,12 +124,13 @@ onMounted(() => {
                                                 Show
                                             </DropdownMenuItem>
 
-                                            <DropdownMenuItem @click="router.push(`/admin/staff/${staff.id}/edit`)">
+                                            <DropdownMenuItem :disabled="!canDelete() && !isSelf(staff.id)"
+                                                @click=" router.push(`/admin/staff/${staff.id}/edit`)">
                                                 Edit
                                             </DropdownMenuItem>
 
                                             <DropdownMenuItem class="text-red-500 hover:text-red-300"
-                                                :disabled="!canDelete(staff) || deletingId === staff.id"
+                                                :disabled="!canDelete() || deletingId === staff.id"
                                                 @click="handleDeleteClick(staff)">
                                                 {{ deletingId === staff.id ? 'Deleting...' : 'Delete' }}
                                             </DropdownMenuItem>
