@@ -73,7 +73,7 @@
                             '<span class="px-3 py-1 text-sm rounded-full bg-yellow-100 text-yellow-700">Pending</span>' :
                             '<span class="px-3 py-1 text-sm rounded-full bg-green-100 text-green-700">' + (booking.status ?? 'Confirmed') + '</span>';
 
-                        const paymentAmount = booking.payment?.amount ?? '0.00';
+                        const paymentAmount = booking.payment?.amount_paid ?? '0.00';
                         const paymentMethod = booking.payment?.payment_method ?? 'Cash';
                         const paymentStatus = booking.payment?.payment_status ?? 'Pending';
                         const paymentStatusClass = paymentStatus === 'Paid' ? 'text-green-600' : 'text-red-500';
@@ -107,10 +107,6 @@
                                 Details
                                 </a>
 
-                                ${booking.status?.toLowerCase() !== 'cancelled' ? 
-                                    '<button class="px-4 py-2 rounded-lg border border-red-500 text-red-500 text-sm font-medium hover:bg-red-50 transition">Cancel</button>' 
-                                    : ''
-                                }
                             </div>
                         `;
 
