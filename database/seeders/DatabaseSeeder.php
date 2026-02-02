@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             BookingSeeder::class,
             AmenitySeeder::class,
             AmenityRoomTypeSeeder::class,
+            PaymentSeeder::class,
             RoleSeeder::class,
             UserRolesSeeder::class,
         ]);
